@@ -1,0 +1,34 @@
+/* The look of the deck in one place: colours, typeface, the main sizes.
+   STYLE-GUIDE.md says what each colour is for. After changing colours, run tools/colors.py. */
+:root {
+  /* main colour: titles, and everything that is ours, optimal or good */
+  --main: #008a98;          /* titles, bold highlights, lines and bars */
+  --main-dark: #005d5d;     /* coloured text under 24 px, the word THEOREM */
+  --main-bright: #08bdba;   /* fills: bar of the theorem box, moving dot */
+  --main-tint: #c5f2ef;     /* highlighted cells and bands */
+  --main-wash: #e8faf8;     /* background of the theorem box */
+
+  /* accent: only for what is false, lost or worse */
+  --accent: #c8102e;
+  --accent-tint: #f5d4d9;
+  --accent-wash: #fbeef0;
+
+  /* neutrals */
+  --ink: #12151a;           /* text, lines, bold key terms */
+  --ink-2: #5c626d;         /* captions */
+  --ink-3: #9aa0aa;         /* footer, secondary parts */
+  --line: #d9dce1;          /* hairlines, guides */
+  --wash: #eceef1;          /* neutral bands */
+  --slate: #37414d;         /* large dark shapes that are neither good nor bad */
+  --paper: #ffffff;
+
+  /* typeface: the families are defined in fonts.css, which tools/fonts.py writes */
+  --font: 'Deck', 'DeckSym', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* sizes on the 1600 x 900 slide */
+  --title: 78px;
+  --body: 40px;             /* full-width slides */
+  --body-cols: 38px;        /* text beside a figure */
+  --body-proof: 34px;       /* proof slides */
+  color-scheme: light;
+}

@@ -1,0 +1,10 @@
+# generated
+dist/
+shots/
+__pycache__/
+# your own font files (their licence decides whether they may be committed)
+fonts/*.otf
+fonts/*.ttf
+fonts/*.woff
+fonts/*.woff2
+.DS_Store

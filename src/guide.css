@@ -1,0 +1,11 @@
+/* Pieces used only by the style guide deck (guide-slides.js): miniature slides, swatches, type specimen. */
+.wf { fill: #fff; stroke: var(--ink); stroke-width: 3.5; rx: 14px; }
+.wf-t { fill: var(--main); rx: 5px; } .wf-l { fill: var(--line); rx: 4px; } .wf-d { fill: var(--ink-2); }
+.wf-f { fill: var(--main-wash); stroke: var(--main-bright); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; rx: 10px; }
+.chip { rx: 10px; } .chip.lined { stroke: var(--line); stroke-width: 2; }
+.spec { position: absolute; left: 900px; top: 172px; width: 640px; }
+.spec > div { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--line); padding: 13px 0 12px; }
+.spec > div:last-child { border-bottom: 0; }
+.spec small { font: 300 21px/1 var(--font); color: var(--ink-2); white-space: nowrap; margin-left: 24px; }
+.spec .s-title { font: 800 var(--title)/1 var(--font); color: var(--main); } .spec .s-body { font: 300 var(--body)/1.1 var(--font); }
+.spec .s-lab { font: 300 28px/1.1 var(--font); } .spec .s-cap { font: 300 23px/1.1 var(--font); color: var(--ink-2); } .spec .s-num { font: 800 70px/1 var(--font); }

@@ -1,0 +1,118 @@
+/* Layout and components of a slide: one 1600 x 900 white slide scaled to the window.
+   Colours, typeface and the main sizes come from theme.css. The rules behind this file
+   are in STYLE-GUIDE.md. */
+html, body { height: 100%; margin: 0; background: var(--paper); overflow: hidden; }
+body { cursor: default; -webkit-font-smoothing: antialiased; }
+#slide { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--paper); color: var(--ink); font-family: var(--font); user-select: none; }
+
+/* ---------- text ---------- */
+h1 { position: absolute; left: 90px; top: 56px; margin: 0; font: 800 var(--title)/1 var(--font); color: var(--main); letter-spacing: -.004em; white-space: nowrap; }
+#body { position: absolute; left: 90px; top: 178px; width: 1420px; font: 300 var(--body)/1.17 var(--font); }
+.cols #body { width: 790px; font-size: var(--body-cols); }
+#body ul { margin: 0; padding: 0; list-style: none; }
+#body li { position: relative; padding-left: 36px; margin-bottom: 21px; }
+#body li::before { content: ''; position: absolute; left: 3px; top: .47em; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
+b { font-weight: 700; }                                                   /* key term */
+.good { font-weight: 700; color: var(--main); }                           /* ours, optimal, good */
+.bad, em { font-style: italic; font-weight: 700; color: var(--accent); }  /* false, lost, worse */
+i { font-style: italic; }
+.nw { white-space: nowrap; }
+[data-b] { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
+[data-b].on { opacity: 1; transform: none; }
+
+/* ---------- slide types ---------- */
+.cover h1 { top: 92px; font-size: 118px; line-height: .98; white-space: normal; width: 900px; }
+.cover h1 em, .cover h1 .bad { font-style: normal; font-weight: 800; }
+.cover #body { top: 610px; width: 900px; font-size: 29px; line-height: 1.3; }
+.cover #body .meta { color: var(--ink-2); margin-top: 16px; font-size: 25px; }
+.cover #body .meta + .meta { margin-top: 4px; }
+.section h1 { top: 300px; font-size: 150px; line-height: 1; white-space: normal; width: 1400px; }
+.proof #body { font-size: var(--body-proof); line-height: 1.16; }
+.proof #body li { margin-bottom: 15px; }
+
+/* ---------- theorem box, proof label, callout, closing line ---------- */
+.thm { margin: 6px 0 24px 36px; padding: 16px 24px 18px; background: var(--main-wash); box-shadow: inset 7px 0 0 var(--main-bright); border-radius: 14px; font-size: .94em; display: inline-block; }
+.thm > b { display: block; font: 800 .62em/1 var(--font); letter-spacing: .09em; text-transform: uppercase; color: var(--main-dark); margin-bottom: 9px; }
+.thm > span, .thm > span i { font-style: italic; }
+.thm small { display: block; margin-top: 7px; font-style: normal; font-size: .66em; color: var(--ink-2); }
+.thm.line { display: block; margin: 0 0 18px; padding: 14px 22px 15px 28px; font-size: 1em; }
+.thm.line > b { display: inline; margin-right: 16px; font-size: .64em; vertical-align: .1em; }
+.po { margin: 0 0 13px; font-weight: 700; }
+#extra { position: absolute; inset: 0; pointer-events: none; }
+.callout { position: absolute; background: var(--main); color: #fff; font: 700 30px/1.22 var(--font); padding: 22px 30px; border-radius: 24px; text-align: center; }
+.callout::after { content: ''; position: absolute; border: 22px solid transparent; }
+.callout.down::after { left: var(--tip, 60px); bottom: -40px; border-top-color: var(--main); border-right-width: 6px; }
+.callout.left::after { left: -40px; top: var(--tip, 30px); border-right-color: var(--main); border-top-width: 6px; }
+.callout.up::after { left: var(--tip, 60px); top: -40px; border-bottom-color: var(--main); border-left-width: 6px; }
+.thanks { position: absolute; right: 0; bottom: -40px; font-style: italic; font-size: 72px; line-height: 1; color: var(--ink); }
+.hints .thanks { bottom: auto; top: 612px; font-size: 34px; line-height: inherit; color: var(--ink-2); }      /* with the key hint shown, the corner is taken */
+#body:has(.thanks) { height: 660px; }
+
+/* ---------- footer ---------- */
+#foot { position: absolute; left: 90px; right: 90px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; font: 300 19px/1 var(--font); color: var(--ink-3); letter-spacing: .03em; }
+#hint { display: none; align-items: center; gap: .5em; }          /* off by default, see Deck.start */
+.hints #hint { display: inline-flex; }
+#hint .sep { margin: 0 .25em; }
+kbd { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 1.6em; min-width: 2em; padding: 0 .5em; font: inherit; border: 1.5px solid var(--line); border-radius: 6px; color: var(--ink-2); }
+kbd svg { display: block; width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.thumb #foot { display: none; }
+
+/* ---------- figures ---------- */
+#fig { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; overflow: visible; }
+#fig text { font-family: var(--font); fill: var(--ink); }
+.a { transition: transform .9s cubic-bezier(.6, .05, .2, 1), opacity .5s ease, fill .4s ease, stroke .4s ease, stroke-dashoffset 1s cubic-bezier(.6, .05, .2, 1); }
+.snap .a, .snap [data-b] { transition: none !important; }
+.off { opacity: 0 !important; pointer-events: none; }
+.dim { opacity: .2; }
+.faint { opacity: .38; }
+
+/* text in figures */
+.lab { font-weight: 300; font-size: 28px; }
+.lab-b { font-weight: 700; font-size: 28px; }
+.small { font-weight: 300; font-size: 23px; }
+#fig .small { fill: var(--ink-2); }
+.num { font-weight: 800; font-size: 70px; }
+#fig .t-good { fill: var(--main); } #fig .small.t-good { fill: var(--main-dark); } #fig .t-bad { fill: var(--accent); } #fig .t-2 { fill: var(--ink-2); } #fig .t-3 { fill: var(--ink-3); } #fig .t-w { fill: #fff; }
+.mt { font-weight: 300; } .mt .it { font-style: italic; } .mt.bold { font-weight: 700; } .mt.heavy { font-weight: 800; }
+#fig .halo-bg, #fig .halo-bg tspan { fill: #fff !important; stroke: #fff; stroke-width: 11px; stroke-linejoin: round; }
+
+/* colour of a group, picked up by .s-c (stroke) and .f-c (fill) and by arrows and bars */
+.k-ink { color: var(--ink); } .k-2 { color: var(--ink-2); } .k-3 { color: var(--ink-3); } .k-good { color: var(--main); } .k-bad { color: var(--accent); } .k-slate { color: var(--slate); }
+.s-c { stroke: currentColor; } .f-c { fill: currentColor; }
+
+/* rows of cells: strings, arrays, tapes */
+.ribbon { fill: #fff; stroke: var(--ink); stroke-width: 3.5; }
+.ribbon.good { stroke: var(--main); fill: var(--main-wash); } .ribbon.bad { stroke: var(--accent); fill: var(--accent-wash); }
+.ribbon.over { fill: none !important; }          /* the outline again, above the cell highlights */
+.ch { font-weight: 500; text-anchor: middle; }
+.cellbg { fill: var(--main-tint); opacity: 0; transition: opacity .4s ease; }
+.cellbg.on { opacity: 1; }
+.tint-bad .cellbg { fill: var(--accent-tint); }
+.band { fill: var(--main-tint); } .band.bad { fill: var(--accent-tint); } .band.neutral { fill: var(--wash); }
+.guide { stroke: var(--line); stroke-width: 2; }
+.frame { fill: none; stroke: var(--ink); stroke-width: 5; rx: 12px; }
+
+/* graphs */
+.node rect { fill: #fff; stroke: var(--ink); stroke-width: 3.5; }
+.node text { font-weight: 500; font-size: 30px; text-anchor: middle; transform: translateY(5px); }
+.node.it text { font-style: italic; font-weight: 700; font-size: 34px; }
+.node.good rect { stroke: var(--main); fill: var(--main-wash); } .node.bad rect { stroke: var(--accent); fill: var(--accent-wash); }
+.node.dot rect { fill: #fff; } .node.dot.full rect { fill: var(--ink); }
+:where(.edge-g) { color: var(--ink); }
+.edge { fill: none; stroke: currentColor; stroke-width: 4; }
+.edge.dash { stroke-dasharray: 2 11; stroke-linecap: round; }
+.head { fill: currentColor; }
+.elab { font-weight: 300; font-size: 27px; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 9px; stroke-linejoin: round; }
+#fig .edge-g.k-good .mt, #fig .edge-g.k-good .elab { fill: var(--main); } #fig .edge-g.k-bad .mt, #fig .edge-g.k-bad .elab { fill: var(--accent); }
+#fig .edge-g.k-2 .mt, #fig .edge-g.k-2 .elab { fill: var(--ink-2); }
+.edge-g.k-2 .edge { stroke-width: 3; }
+.token { fill: var(--main-bright); stroke: var(--main); stroke-width: 3.5; }
+
+/* axes, bars, brackets, strike-through */
+.axis { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; fill: none; }
+.tick { stroke: var(--ink); stroke-width: 3; }
+.bar { fill: currentColor; rx: 8px; }
+.bracket { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.strike { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) { .a, [data-b], .cellbg { transition-duration: .01s !important; } }
