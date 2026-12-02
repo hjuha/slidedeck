@@ -1,5 +1,5 @@
-/* Drawing helpers for figures: SVG shorthand, small mathematics, rows of cells, graphs,
-   labels, and the text pieces of a proof slide.
+/* Drawing helpers for figures: SVG shorthand, mathematics set as in LaTeX, rows of cells,
+   graphs, labels, and the text pieces of a proof slide.
 
    A figure is drawn once into ctx.g (1600 x 900 units) and returns update(b), which puts
    every element into the state of build b. CSS transitions on elements of class "a" do
@@ -28,46 +28,115 @@ const grp = (parent, c, x, y) => { const g = svg('g', { class: c || 'a' }, paren
 // text classes: lab (28 light), lab-b (28 bold), small (23, grey), num (70 heavy); colours: t-good, t-bad, t-2, t-w
 const txt = (parent, x, y, text, c, attrs) => svg('text', Object.assign({ x, y, class: c || 'lab', text }, attrs), parent);
 
-/* ---- mathematics: "f(n) ≤ c n^2", "p_i", "x_{i+1}", '"words" n' -> italic variables, upright operators and names ---- */
-const UPRIGHT = new Set(['OPT', 'max', 'min', 'log', 'exp', 'poly', 'mod', 'gcd', 'and', 'or', 'if', 'for', 'all']);    // add your own: UPRIGHT.add('ALG')
-function mathTokens(src) {
-  const out = [];
-  (function run(str, lvl) {
-    let j = 0;
-    while (j < str.length) {
-      const c = str[j];
-      if (c === '"') { const k = str.indexOf('"', j + 1); out.push({ t: str.slice(j + 1, k), it: false, lvl }); j = k + 1; continue; }
-      if (c === '_' || c === '^') {
-        let arg; j++;
-        if (str[j] === '{') { let d = 1, k = j + 1; while (k < str.length && d) { if (str[k] === '{') d++; else if (str[k] === '}') d--; k++; } arg = str.slice(j + 1, k - 1); j = k; }
-        else { arg = str[j]; j++; }
-        run(arg, c === '_' ? -1 : 1);
-      } else if (/[A-Za-z]/.test(c)) {
-        let k = j; while (k < str.length && /[A-Za-z]/.test(str[k])) k++;
-        const w = str.slice(j, k); out.push({ t: w, it: !UPRIGHT.has(w), lvl }); j = k;
-      } else if (/[α-ωℓ]/.test(c)) { out.push({ t: c, it: true, lvl }); j++; }
-      else { let k = j; while (k < str.length && !/[A-Za-z_^α-ωℓ"]/.test(str[k])) k++; out.push({ t: str.slice(j, k).replace(/-/g, '−'), it: false, lvl }); j = k; }
-    }
-  })(src, 0);
-  return out;
-}
+/* ---- mathematics, set as in LaTeX: math('O(n^2 log n)') in bullets, mtext(g, x, y, 'p_i ≤ 2^{k+1}') in figures ----
+   Type Unicode symbols or the TeX names in TEX below. Letters are italic variables. The words in OPS are upright
+   operators (log, max), the words in UPRIGHT are upright names (OPT). "Text in quotes" stays in the typeface of
+   the slides. _ and ^ take one symbol or a {group}, also nested. \mathrm{e} is an upright letter and \mathcal{F}
+   a calligraphic one (in a JavaScript string the backslash is written twice). O-notation gets a plain O.
+   Spaces in a formula are ignored: the space between two symbols follows the rules of TeX, thin around operators,
+   medium around + and ∩, thick around = and ∈, none in exponents. Only a space next to quoted text is kept:
+   '2^n "steps"' and '2^n" steps"' both give a space before the word. A formula has one weight and is never slanted
+   by the text around it, so the class bold of a label makes only its quoted text bold. There are no fractions
+   or roots: write a/b. The font is the family DeckMath of fonts.css. Its size against the text is --math-scale
+   in theme.css. */
+const OPS = new Set(['log', 'ln', 'lg', 'max', 'min', 'exp', 'poly', 'polylog', 'gcd', 'mod', 'Pr', 'dist', 'deg']);
+const UPRIGHT = new Set(['OPT']);                        // add your own: UPRIGHT.add('ALG')
+const WORDS = new Set(['and', 'or', 'if', 'for', 'all']);     // small words between two formulas are text
+const TEX = { Delta: 'Δ', Omega: 'Ω', Gamma: 'Γ', Theta: 'Θ', Sigma: 'Σ', Pi: 'Π', Phi: 'Φ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ϵ', varepsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕ', omega: 'ω',
+  ell: 'ℓ', cap: '∩', cup: '∪', land: '∧', lor: '∨', neg: '¬', implies: '⟹', iff: '⟺', sum: '∑', in: '∈', notin: '∉', emptyset: '∅', le: '≤', leq: '≤', ge: '≥', geq: '≥', approx: '≈', ne: '≠', neq: '≠', cdot: '·', times: '×', dots: '…', ldots: '…', setminus: '∖', subseteq: '⊆', to: '→', Rightarrow: '⇒', infty: '∞', prime: '′', log: 'log', max: 'max', min: 'min' };
+// italic correction of cmmi10, in em: the space a slanted letter needs before what follows it
+const ITALIC = { B: .05, C: .072, D: .028, E: .058, F: .139, H: .081, I: .078, J: .096, K: .072, M: .109, N: .109, O: .028, P: .139, S: .058, T: .139, U: .109, V: .222, W: .139, X: .078, Y: .222, Z: .072,
+  f: .108, g: .036, j: .057, k: .031, l: .02, q: .036, r: .028, v: .036, w: .027, y: .036, z: .044, 'η': .036, 'δ': .038, 'σ': .036, 'τ': .113, 'π': .036 };
+const CAL_HOLES = { B: 0x212C, E: 0x2130, F: 0x2131, H: 0x210B, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211B };      // calligraphic capitals outside their block
+const KIND = {}; [['rel', '=<>≤≥≈≠≡≅∼∈∉∋→←↔↦⇒⇐⇔⟹⟸⟺⊆⊇⊂⊃≔'], ['bin', '+−·×±∩∪∖∧∨⊕⊗'], ['op', '∑∏'], ['open', '([{'], ['close', ')]}'], ['punct', ',;']].forEach(([k, cs]) => [...cs].forEach(c => KIND[c] = k));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-// mathematics as HTML, for bullets: math('O ≤ OPT + W')
-function math(src) {
-  return mathTokens(src).map(o => { const h = o.it ? `<i>${esc(o.t)}</i>` : esc(o.t); return o.lvl < 0 ? `<sub>${h}</sub>` : o.lvl > 0 ? `<sup>${h}</sup>` : h; }).join('');
+let mathScaleValue = 0;
+const mathScale = () => mathScaleValue || (mathScaleValue = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--math-scale')) || 1.1);
+// an italic variable: the font keeps them at the code points of mathematical italic
+const mathItalic = c => { const p = c.codePointAt(0); return c === 'h' ? 'ℎ' : c === 'ϵ' ? '𝜖' : c === 'ϕ' ? '𝜙' : String.fromCodePoint(p >= 0x3B1 ? 0x1D6FC + p - 0x3B1 : p >= 97 ? 0x1D44E + p - 97 : 0x1D434 + p - 65); };
+function mathParse(src) {
+  src = src.replace(/\\mathcal\{([A-Z])\}/g, (m, c) => String.fromCodePoint(0x1D49C + c.charCodeAt(0) - 65)).replace(/\\text\{([^}]*)\}/g, '"$1"').replace(/\\mathrm\{([^}]*)\}/g, '\u0001$1\u0001')
+    .replace(/\\([A-Za-z]+) ?/g, (m, w) => TEX[w] || m).replace(/\\,/g, ' ').replace(/-/g, '−');
+  const cps = [...src]; let j = 0;
+  const one = c => {                                     // the atom of a single symbol
+    const cp = c.codePointAt(0);
+    if (cp >= 0x1D49C && cp <= 0x1D4B5) { const L = String.fromCharCode(65 + cp - 0x1D49C); return { t: CAL_HOLES[L] ? String.fromCodePoint(CAL_HOLES[L]) : c, k: 'ord', ic: L === 'S' ? .075 : 0 }; }
+    if (/[A-Za-zα-ωϵϕ]/.test(c)) return { t: mathItalic(c), k: 'ord', ic: ITALIC[c] || 0 };
+    if (c === ' ') return { t: '', k: 'space', w: 3 };
+    return { t: c === '·' ? '⋅' : c, k: KIND[c] || 'ord' };
+  };
+  const run = stop => {
+    const out = []; let depth = 0;                       // depth: set braces opened inside this group
+    while (j < cps.length && !(cps[j] === stop && depth === 0)) {
+      const c = cps[j];
+      if (c === '{') depth++; else if (c === '}' && depth) depth--;
+      if (c === ' ') { j++; const last = out[out.length - 1]; if (last && last.text && !last.t.endsWith(' ')) last.t += ' '; }      // a space after quoted text is kept
+      else if (c === '\u0001') { let k = j + 1; while (k < cps.length && cps[k] !== '\u0001') k++; out.push({ t: cps.slice(j + 1, k).join(''), k: 'ord' }); j = k + 1; }
+      else if (c === '"') { let k = j + 1; while (k < cps.length && cps[k] !== '"') k++; out.push({ t: (j && cps[j - 1] === ' ' && out.length ? ' ' : '') + cps.slice(j + 1, k).join('').replace(/−/g, '-'), text: true, k: 'text' }); j = k + 1; }      // and so is one before it
+      else if (c === '_' || c === '^') {
+        j++; let kids;
+        if (cps[j] === '{') { j++; kids = run('}'); j++; } else kids = [one(cps[j++])];
+        out.push({ kids, sub: c === '_' });
+      } else if ('′″‴'.includes(c)) { out.push({ kids: [{ t: c, k: 'ord' }], sub: false }); j++; }      // primes are exponents
+      else if (/[A-Za-z]/.test(c)) {
+        let k = j; while (k < cps.length && /[A-Za-z]/.test(cps[k])) k++;
+        const w = cps.slice(j, k).join('');
+        if (OPS.has(w)) out.push({ t: w, k: 'op' }); else if (UPRIGHT.has(w)) out.push({ t: w, k: 'ord' }); else if (WORDS.has(w)) out.push({ t: ' ' + w + ' ', text: true, k: 'text' }); else for (const ch of w) out.push(one(ch));
+        j = k;
+      } else if (/[0-9]/.test(c)) { let k = j; while (k < cps.length && /[0-9.]/.test(cps[k]) && !(cps[k] === '.' && !/[0-9]/.test(cps[k + 1] || ''))) k++; out.push({ t: cps.slice(j, k).join(''), k: 'ord' }); j = k; }
+      else { out.push(one(c)); j++; }
+    }
+    return out;
+  };
+  return run(null);
 }
-// mathematics as SVG text: mtext(g, x, y, 'n^2 + 1', { fs: 28, cls: 'bold t-good', anchor: 'start' })
+// space in mu (1/18 em) between two neighbours, after TeX
+function mathGap(a, b, script) {
+  if (!a || a === 'text' || b === 'text' || a === 'open' || b === 'close' || b === 'punct' || a === 'space' || b === 'space') return 0;
+  if (a === 'punct') return script ? 0 : 3;
+  if (a === 'op' || b === 'op') return a === 'op' && b === 'open' ? 0 : a === 'rel' || b === 'rel' ? (script ? 0 : 5) : a === 'bin' || b === 'bin' ? (script ? 0 : 4) : 3;
+  if (a === 'bin' || b === 'bin') return script ? 0 : 4;
+  if ((a === 'rel') !== (b === 'rel')) return script ? 0 : 5;
+  return 0;
+}
+// walks the atoms: leaf(atom, gapInMu, level, italicCorrection) and script(isSub, level, walkKids, stepBack)
+function mathWalk(atoms, level, leaf, script) {
+  let prev = null;
+  atoms.forEach((n, i) => {
+    if (n.kids) {
+      const before = atoms[i - 1], primes = n.sub && before && before.kids && !before.sub && before.kids.length === 1 && '′″‴'.includes(before.kids[0].t) ? before.kids[0].t : '';
+      script(n.sub, level, () => mathWalk(n.kids, level + 1, leaf, script), primes ? { '′': .311, '″': .511, '‴': .711 }[primes] : 0); return;      // last argument: width to step back, in em of the script
+    }
+    let k = n.k; const next = atoms.slice(i + 1).find(m => !m.kids), after = atoms[i + 1];
+    if (k === 'bin' && (!prev || ['bin', 'op', 'rel', 'open', 'punct', 'text'].includes(prev) || !next || ['rel', 'close', 'punct'].includes(next.k))) k = 'ord';      // a sign, not an operation
+    leaf(n, k === 'space' ? n.w : mathGap(prev, k, level > 0), level, n.ic && !(after && after.kids && after.sub) ? n.ic : 0); prev = k;
+  });
+}
+// a formula as HTML, for bullets and theorem boxes: math('O ≤ OPT + W')
+function math(src) {
+  let h = '';
+  mathWalk(mathParse(src), 0, (n, gap, level, ic) => {
+    const css = (gap ? `margin-left:${(gap / 18).toFixed(3)}em;` : '') + (ic ? `margin-right:${ic}em` : ''), st = css ? ` style="${css}"` : '';
+    h += n.text || st ? `<span${n.text ? ' class="tx"' : ''}${st}>${esc(n.t)}</span>` : esc(n.t);
+  }, (sub, level, walk, back) => { h += sub ? (back ? `<sub style="margin-left:${-back}em">` : '<sub>') : '<sup>'; walk(); h += sub ? '</sub>' : '</sup>'; });
+  return `<span class="tex">${h}</span>`;
+}
+// a formula as SVG text: mtext(g, x, y, 'n^2 + 1', { fs: 28, cls: 't-good', anchor: 'start' }); the default anchor is the middle
 function mtext(parent, x, y, src, o = {}) {
-  const fs = o.fs || 28;
-  const t = svg('text', { x, y, class: 'mt ' + (o.cls || ''), 'font-size': fs, 'text-anchor': o.anchor || 'middle' }, parent);
-  let lvl = 0;
-  for (const tk of mathTokens(src)) {
-    const a = { text: tk.t };
-    if (tk.it) a.class = 'it';
-    if (tk.lvl !== lvl) { a.dy = ((lvl - tk.lvl) * 0.3 * fs).toFixed(1); lvl = tk.lvl; }
-    if (tk.lvl) a['font-size'] = (fs * 0.72).toFixed(1);
-    svg('tspan', a, t);
-  }
+  const fs = o.fs || 28, K = mathScale(), t = svg('text', { x, y, class: 'mt ' + (o.cls || ''), 'font-size': fs, 'text-anchor': o.anchor || 'middle' }, parent);
+  let at = 0, pend = 0;                                  // shift of the baseline so far, space owed to the next symbol
+  const sizes = [fs], shifts = [0];
+  mathWalk(mathParse(src), 0, (n, gap, level, ic) => {
+    const size = sizes[level], ms = n.text ? size : size * K, a = { text: n.t, class: n.text ? 'tx' : null, 'font-size': ms.toFixed(1) };
+    pend += gap / 18 * size * K;
+    if (pend) { a.dx = pend.toFixed(1); pend = 0; }
+    if (Math.abs(shifts[level] - at) > 0.01) { a.dy = (shifts[level] - at).toFixed(1); at = shifts[level]; }
+    svg('tspan', a, t); pend = ic * ms;
+  }, (sub, level, walk, back) => {
+    sizes[level + 1] = sizes[level] * 0.7; shifts[level + 1] = shifts[level] + (sub ? 0.17 : -0.4) * sizes[level] * K;
+    if (back) pend -= back * sizes[level + 1] * K;
+    walk();
+  });
   return t;
 }
 // a label that lies on lines: puts a white copy of the whole label underneath it

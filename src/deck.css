@@ -3,7 +3,7 @@
    are in STYLE-GUIDE.md. */
 html, body { height: 100%; margin: 0; background: var(--paper); overflow: hidden; }
 body { cursor: default; -webkit-font-smoothing: antialiased; }
-#slide { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--paper); color: var(--ink); font-family: var(--font); user-select: none; }
+#slide { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-synthesis: none; user-select: none; }
 
 /* ---------- text ---------- */
 h1 { position: absolute; left: 90px; top: 56px; margin: 0; font: 800 var(--title)/1 var(--font); color: var(--main); letter-spacing: -.004em; white-space: nowrap; }
@@ -16,6 +16,14 @@ b { font-weight: 700; }                                                   /* key
 .good { font-weight: 700; color: var(--main); }                           /* ours, optimal, good */
 .bad, em { font-style: italic; font-weight: 700; color: var(--accent); }  /* false, lost, worse */
 i { font-style: italic; }
+#body sup, #body sub, #extra sup, #extra sub { font-size: .68em; line-height: 0; }
+
+/* ---------- mathematics: math() and mtext() of draw.js. The font of LaTeX, one weight, never slanted by the text around it ---------- */
+.tex { font-family: 'DeckMath', var(--font); font-size: calc(var(--math-scale) * 1em); font-style: normal; font-weight: 400; line-height: .8; white-space: nowrap; }      /* .8: a formula never makes its line taller */
+.tex .tx { font-family: var(--font); font-size: calc(1em / var(--math-scale)); font-weight: 300; line-height: 1; white-space: pre; }
+#slide .tex sup, #slide .tex sub { font-size: .7em; line-height: 0; position: relative; vertical-align: baseline; }
+#slide .tex sup { top: -.52em; } #slide .tex sub { top: .23em; }
+h1 .tex { -webkit-text-stroke: .03em currentColor; }      /* a formula in a title: drawn a little heavier, next to the heavy letters */
 .nw { white-space: nowrap; }
 [data-b] { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
 [data-b].on { opacity: 1; transform: none; }
@@ -23,9 +31,10 @@ i { font-style: italic; }
 /* ---------- slide types ---------- */
 .cover h1 { top: 92px; font-size: 118px; line-height: .98; white-space: normal; width: 900px; }
 .cover h1 em, .cover h1 .bad { font-style: normal; font-weight: 800; }
-.cover #body { top: 610px; width: 900px; font-size: 29px; line-height: 1.3; }
-.cover #body .meta { color: var(--ink-2); margin-top: 16px; font-size: 25px; }
+.cover #body { top: 590px; width: 900px; font-size: var(--authors); line-height: 1.25; }
+.cover #body .meta { color: var(--ink-2); margin-top: 18px; font-size: var(--cover-small); }
 .cover #body .meta + .meta { margin-top: 4px; }
+.cover.compact #body { top: 610px; font-size: 29px; line-height: 1.3; } .cover.compact #body .meta { font-size: 25px; margin-top: 16px; } .cover.compact #body .meta + .meta { margin-top: 4px; }      /* many authors or a long title */
 .section h1 { top: 300px; font-size: 150px; line-height: 1; white-space: normal; width: 1400px; }
 .proof #body { font-size: var(--body-proof); line-height: 1.16; }
 .proof #body li { margin-bottom: 15px; }
@@ -73,7 +82,8 @@ kbd svg { display: block; width: 1.05em; height: 1.05em; fill: none; stroke: cur
 #fig .small { fill: var(--ink-2); }
 .num { font-weight: 800; font-size: 70px; }
 #fig .t-good { fill: var(--main); } #fig .small.t-good { fill: var(--main-dark); } #fig .t-bad { fill: var(--accent); } #fig .t-2 { fill: var(--ink-2); } #fig .t-3 { fill: var(--ink-3); } #fig .t-w { fill: #fff; }
-.mt { font-weight: 300; } .mt .it { font-style: italic; } .mt.bold { font-weight: 700; } .mt.heavy { font-weight: 800; }
+.mt { font-weight: 300; } .mt.bold { font-weight: 700; } .mt.heavy { font-weight: 800; }
+#fig .mt { font-family: 'DeckMath', var(--font); } #fig .mt tspan { font-weight: 400; } #fig .mt .tx { font-family: var(--font); font-weight: inherit; }      /* quoted text keeps the text typeface and the weight of the label */
 #fig .halo-bg, #fig .halo-bg tspan { fill: #fff !important; stroke: #fff; stroke-width: 11px; stroke-linejoin: round; }
 
 /* colour of a group, picked up by .s-c (stroke) and .f-c (fill) and by arrows and bars */

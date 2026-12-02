@@ -21,7 +21,7 @@ const chip = (g, x, y, w, h, v) => { const c = cssVar(v); return svg('rect', { c
 
 /* 1 — cover */
 Deck.slide({
-  cls: 'cover',
+  cls: 'cover compact',
   title: 'Slide<br>Style<br>Guide',
   body: `<div>For talks in mathematics and theoretical computer science: white slides, one main colour, one figure per slide, very few words</div>
          <div class="meta">Full text in STYLE-GUIDE.md</div>`,
@@ -78,16 +78,16 @@ Deck.slide({
 Deck.slide({
   cls: 'cols', title: 'Type',
   body: `<ul>
-    <li>One sans-serif family with a very heavy and a light cut</li>
+    <li>Heavy titles, light and wide text, formulas in the font of LaTeX</li>
     <li>Sizes for a slide 1600 px wide, so body text is 2.5 % of the width</li>
     <li>Nothing under 23 px</li>
-    <li>Variables italic, names such as OPT upright</li></ul>`,
+    <li>Variables italic, names such as OPT upright, a plain ${math('O')} in ${math('O(n log n)')}</li></ul>`,
   extra: `<div class="spec">
     <div><span class="s-title">Title</span><small>78 px heavy</small></div>
     <div><span class="s-body">Body text, <b>key term</b></span><small>40 px light, bold</small></div>
     <div><span class="s-body"><span class="good">ours, good</span>, <em>false, worse</em></span><small>bold, bold italic</small></div>
     <div><span class="s-num">3/2</span><small>big number, 70 px heavy</small></div>
-    <div><span class="s-lab">Figure label, <i>f</i>(<i>n</i>) ≤ <i>c</i> · <i>n</i></span><small>28 px</small></div>
+    <div><span class="s-lab">Figure label, ${math('f(n) ≤ c · n^2')}</span><small>28 px, formula as in LaTeX</small></div>
     <div><span class="s-cap">caption in a figure</span><small>23 px, the smallest</small></div></div>`,
 });
 
@@ -138,7 +138,7 @@ Deck.slide({
   title: 'Figures',
   body: `<ul>
     <li>Flat line drawings: black lines of 4 px, white shapes, rounded corners</li>
-    <li>Colour only on what the slide is about, labels next to the thing</li>
+    <li>Colour only on what the slide is about, labels of a few words next to the thing</li>
     <li><b>Fixed drawing order:</b> highlights, shapes, borders, labels, moving marks on top</li>
     <li>Arrows end at their target, and things stay inside their frame in every state</li></ul>`,
   fig(ctx) {

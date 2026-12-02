@@ -1,4 +1,4 @@
-/* The look of the deck in one place: colours, typeface, the main sizes.
+/* The look of the deck in one place: colours, typefaces, the main sizes.
    STYLE-GUIDE.md says what each colour is for. After changing colours, run tools/colors.py. */
 :root {
   /* main colour: titles, and everything that is ours, optimal or good */
@@ -22,13 +22,17 @@
   --slate: #37414d;         /* large dark shapes that are neither good nor bad */
   --paper: #ffffff;
 
-  /* typeface: the families are defined in fonts.css, which tools/fonts.py writes */
-  --font: 'Deck', 'DeckSym', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* typefaces: the families are defined in fonts.css, which tools/fonts.py writes.
+     Deck is the text and, in its heaviest cut, the titles. DeckMath is the font of formulas. */
+  --font: 'Deck', 'DeckMath', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --math-scale: 1.1;        /* size of a formula against the text around it, so that their letters are equally tall */
 
   /* sizes on the 1600 x 900 slide */
   --title: 78px;
   --body: 40px;             /* full-width slides */
   --body-cols: 38px;        /* text beside a figure */
   --body-proof: 34px;       /* proof slides */
+  --authors: 36px;          /* authors on the cover */
+  --cover-small: 30px;      /* venue and credit on the cover */
   color-scheme: light;
 }

@@ -1,23 +1,31 @@
 Fonts embedded in src/fonts.css
 
-The families "Deck" and "DeckSym" in src/fonts.css are subsets, and therefore Modified
-Versions, of the two typefaces below. As the licence requires of Modified Versions, they
-do not carry the Reserved Font Names: tools/fonts.py renames every embedded font to its
-CSS family name. This file is copied into src/fonts.css, and so into every built deck,
-because the licence asks that every copy contains the notices and the licence.
+The families "Deck" and "DeckMath" in src/fonts.css are subsets, and therefore modified
+versions, of the three typefaces below: only some of their characters, converted to WOFF2.
+None of them carries the name of its original: tools/fonts.py renames every embedded font
+to its CSS family name. This file is copied into src/fonts.css, and so into every built
+deck, because the licences ask that every copy contains the notices.
 
-Deck: a subset of Cooper Hewitt
+Deck, text (weights 300, 500 and 700): subsets of Figtree
+Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+Deck, titles (weight 800): a subset of Cooper Hewitt
 Copyright (c) 2014, Cooper Hewitt Smithsonian Design Museum (cooperhewitt.org),
 with Reserved Font Name Cooper Hewitt.
 
-DeckSym: a subset of STIX Two Math
-Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts),
-with Reserved Font Name "TM Math". STIX Fonts(TM) is a trademark of The Institute of
-Electrical and Electronics Engineers, Inc.
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Figtree and Cooper Hewitt are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org
+
+DeckMath, formulas: a subset of Latin Modern Math, version 1.959, without its MATH table
+Copyright 2012--2014 for Latin Modern Math OTF by B. Jackowski, P. Strzelczyk and
+P. Pianowski (on behalf of TeX users groups). This work is released under the GUST Font
+License, which is copied at the end of this file. It is an instance of the LaTeX Project
+Public License, see http://www.latex-project.org/lppl.txt
+The changes named above were made by tools/fonts.py of the slidedeck toolkit. The authors
+of Latin Modern Math are not responsible for this version and give no support for it.
+The complete, unchanged font is at https://ctan.org/pkg/lm-math and at
+http://www.gust.org.pl/projects/e-foundry/lm-math
 
 
 -----------------------------------------------------------
@@ -106,3 +114,38 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+-----------------------------------------------------------
+GUST FONT LICENSE (for Latin Modern Math)
+-----------------------------------------------------------
+
+% This is a preliminary version (2006-09-30), barring acceptance from
+% the LaTeX Project Team and other feedback, of the GUST Font License.
+% (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
+%
+% For the most recent version of this license see
+% http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+% or
+% http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+%
+% This work may be distributed and/or modified under the conditions
+% of the LaTeX Project Public License, either version 1.3c of this
+% license or (at your option) any later version.
+% 
+% Please also observe the following clause:
+% 1) it is requested, but not legally required, that derived works be
+%    distributed only after changing the names of the fonts comprising this
+%    work and given in an accompanying "manifest", and that the
+%    files comprising the Work, as listed in the manifest, also be given
+%    new names. Any exceptions to this request are also given in the
+%    manifest.
+%    
+%    We recommend the manifest be given in a separate file named
+%    MANIFEST-<fontid>.txt, where <fontid> is some unique identification
+%    of the font family. If a separate "readme" file accompanies the Work, 
+%    we recommend a name of the form README-<fontid>.txt.
+%
+% The latest version of the LaTeX Project Public License is in
+% http://www.latex-project.org/lppl.txt and version 1.3c or later
+% is part of all distributions of LaTeX version 2006/05/20 or later.

@@ -8,16 +8,17 @@
      body, extra,      // HTML; an element with data-b="k" appears at build k
      fig(ctx) { ...draw into ctx.g...; return b => { ...state of build b... }; },
    })
-   In text: <b> key term, <span class="good"> ours or good, <em> false or worse. */
+   In text: <b> key term, <span class="good"> ours or good, <em> false or worse, ${math('n^2 log n')} a formula.
+   In figures: mtext(g, x, y, 'n^2 log n') a formula, and very few words. */
 'use strict';
 
 /* 1 — cover: big title, authors, one emblem of the result. It is also the share preview. */
 Deck.slide({
   cls: 'cover',
   title: 'Title<br>of the<br>Talk',
-  body: `<div>First Author (Affiliation), Second Author (Affiliation)</div>
+  body: `<div><span class="nw">First Author (Affiliation),</span> <span class="nw">Second Author (Affiliation)</span></div>
          <div class="meta">Venue or arXiv number</div>
-         <div class="meta">Visuals created by …</div>`,
+         <div class="meta">Visuals by …</div>`,       // many authors or a long title: cls: 'cover compact' sets these lines smaller
   fig(ctx) {
     const g = ctx.g, edges = grp(g), nodes = grp(g), o = { w: 116, h: 116, circle: true, cls: 'it' };       // layers: arrows below nodes
     const a = node(nodes, 1130, 260, 'a', o), b = node(nodes, 1420, 260, 'b', o), c = node(nodes, 1275, 500, 'c', o);
@@ -47,7 +48,7 @@ Deck.slide({
   cls: 'cols', title: 'Main Result', builds: 3,
   body: `<ul>
     <li data-b="0"><b>What was known:</b> the best earlier bound</li>
-    <li data-b="1"><span class="good">Our result:</span> the new bound in one line</li>
+    <li data-b="1"><span class="good">Our result:</span> the new bound in one line, such as ${math('O(n log n)')}</li>
     <li data-b="2">What it beats, marked as <em>worse</em></li></ul>`,
   fig(ctx) {
     const g = ctx.g, edges = grp(g), nodes = grp(g), top = grp(g), o = { w: 84, h: 58 };         // layers: arrows, nodes, moving dot

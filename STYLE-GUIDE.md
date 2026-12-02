@@ -58,8 +58,13 @@ Rules:
 
 ## 3. Type
 
-One sans-serif family with a very heavy and a light cut. The default is Cooper Hewitt.
-Fira Sans or Source Sans work the same way.
+Two sans-serif typefaces and the font of LaTeX:
+
+- **Titles:** a very heavy cut. The default is Cooper Hewitt Heavy.
+- **Text:** the light cut of a wide, open sans-serif, with its bold for key terms. The
+  default is Figtree. A narrow text face looks thin on a slide, even when its bold and
+  heavy cuts look fine.
+- **Formulas:** Latin Modern Math, the Computer Modern of LaTeX.
 
 | Element | Size | Weight |
 |---|---|---|
@@ -70,13 +75,16 @@ Fira Sans or Source Sans work the same way.
 | Key term | body size | Bold (700), black |
 | Good / ours | body size | Bold, main colour |
 | False / worse | body size | Bold italic, accent |
+| Formula | 1.1 times the text around it | One weight, never bold, never slanted by the text |
 | Figure labels | 28 px | Light or bold |
 | Captions in figures | 23 px, never smaller | Light, grey |
 | Big numbers | 70 px | Heavy |
 
-Mathematics: variables italic, operators and names such as OPT upright. Avoid a symbol
-if a word does the job. When a symbol defined earlier comes back, say again what it is,
-in small print next to the statement.
+Mathematics looks as in LaTeX: variables italic, operators and names such as log and OPT
+upright, spaces by the rules of TeX. `math()` and `mtext()` do this for bullets and
+figures. O-notation is written with a plain italic *O*, not a calligraphic one. Avoid a
+symbol if a word does the job. When a symbol defined earlier comes back, say again what
+it is, in small print next to the statement.
 
 ## 4. Slide anatomy
 
@@ -86,8 +94,11 @@ in small print next to the statement.
 - **Columns layout:** bullets in the left 790 px, figure from x = 900 to 1540. For graphs
   and for proof slides.
 - **Cover:** title on the left, authors as "Name (Affiliation)", one emblem figure on the
-  right. If the punchline is a refutation, that one word takes the accent colour. Small
-  print under the authors: the source and a credit for the visuals.
+  right. If the punchline is a refutation, that one word takes the accent colour. Under
+  the authors: the venue or source, and the credit "Visuals by …". A long title is set
+  smaller rather than in more than four lines.
+- **Authors and venue are large when there is room:** authors at 36 px, venue and credit
+  at 30 px. A cover with many authors or a long title uses `cover compact`: 29 and 25 px.
 - **Share preview:** the build saves a 1200 × 630 picture of the finished cover and puts
   it into the page's Open Graph and Twitter tags. So the cover must work at a quarter of
   its size: big title, big emblem, no caption smaller than the small print (25 px).
@@ -112,6 +123,9 @@ in small print next to the statement.
 - **"We" for own results** when a verb is needed: "We show that …".
 - **Questions as questions:** "Faster than quadratic for sparse inputs?"
 - No full stop at the end of a bullet. "about" instead of ≈ in text.
+- **The author's own words.** In a deck made from existing slides or from a paper, the
+  text stays as the author wrote it: wording, spelling, emphasis. Texts added in figures
+  follow the same style.
 - The last slide is "Conclusions": results, then open questions, each item on its own
   key press. "Thank you!" comes last and alone, as one final key press after the last
   item, in large light italic at the bottom right.
@@ -129,6 +143,9 @@ in small print next to the statement.
   No shadows, no gradients, no 3D.
 - **Colour only on what the slide is about.** The rest stays black or fades to 20–40 %.
 - **Labels on the figure,** next to the thing, in the thing's colour. No legends far away.
+- **Very few words in a figure.** A label is a word or a short phrase, a caption one short
+  line. No sentences, and nothing that a bullet already says. Wording and spelling are
+  those of the slide text.
 - **Arrows end at their target.** The line stops inside the head, so the tip is a clean
   point. No arrowhead in the middle of a line.
 - **Labels on lines** get a white backing behind the whole label.
@@ -151,8 +168,9 @@ in small print next to the statement.
 - **A small vocabulary, reused:** rows of cells for strings and arrays with shared parts
   tinted, graphs with boxed nodes, brackets with a label, bars for sizes, one axis for
   all bounds.
-- **At most one callout** per slide: a bubble in the main colour with one sentence that
-  the figure cannot say.
+- **At most one callout** per slide, and on few slides of a talk: a speech bubble in the
+  main colour with one short sentence that the figure cannot say, its tip at the thing it
+  is about. A talk needs none.
 - Running examples come back. The same small instance appears on several slides.
 
 ## 7. Theorems and proof outlines
@@ -202,12 +220,15 @@ theorem.
 - ✓ Anything touching the footer or the slide edge?
 - ✓ Does anything leave the box it belongs to, also where a motion starts?
 - Does every slide have a figure, and does the figure show real data?
+- Texts in figures a few words each, in the wording of the slides?
+- Formulas set with `math()` or `mtext()`, O-notation with a plain *O*?
 - Anything coloured that is neither ours/good nor false/worse?
 - Is every coloured object also labelled?
 - Drawing order checked at zoom on every figure and every build: nothing covers a
   border, like things lie in the same layer?
 - Zoomed in on arrow tips, labels on lines, equal sizes?
-- Cover readable as a small preview picture, with authors and credit for the visuals?
+- Cover readable as a small preview picture, with authors, venue and "Visuals by …" as
+  large as the space allows?
 - Does "Thank you!" come alone, after the last item?
 - Share preview rebuilt, and its address absolute if the deck is public?
 - Clicked through once with animations on, forwards and backwards?
@@ -222,7 +243,7 @@ style's own.
   one main colour and one accent, key terms in bold black, figures that grow step by
   step, section slides with nothing but a title.
 - **Classic Beamer talks:** Title Case topics, theorem boxes, "Proof outline:",
-  telegraphic bullets, "Thank you!".
+  telegraphic bullets, "Thank you!", formulas in Computer Modern.
 - **Jonathan Shewchuk, "Giving an Academic Talk":** fewer words and more pictures,
   remind the audience what symbols mean, no logos or talk title on every slide, titles
   matter because people look at them when they tune back in.
@@ -241,8 +262,11 @@ change all three, then rebuild the guide deck (`python3 tools/build.py src/guide
 | Rule | In this guide | In the code | Checked by |
 |---|---|---|---|
 | Colours and their meaning | section 2 | `src/theme.css` | `tools/colors.py` |
-| Typeface | section 3 | `tools/fonts.py`, `src/fonts.css`, `--font` in `src/theme.css` | by eye |
+| Typefaces | section 3 | `tools/fonts.py`, `src/fonts.css`, `--font` in `src/theme.css` | `tools/lint.py` (a wider face makes bullets longer), by eye |
+| Mathematics | section 3 | `math()`, `mtext()` in `src/draw.js`, `--math-scale` in `src/theme.css`, family `DeckMath` in `tools/fonts.py` | by eye |
 | Title and body sizes | section 3 | `--title`, `--body…` in `src/theme.css` | by eye |
+| Authors and venue on the cover | section 4 | `--authors`, `--cover-small` in `src/theme.css`, `.cover.compact` in `src/deck.css` | by eye |
+| Words in figures, callouts | section 6 | nothing enforces it while drawing | by eye |
 | Smallest text | sections 3, 10 | classes `.small`, `.lab` in `src/deck.css` | `minText` in `tools/lint.py` |
 | Bullets per slide, lines per bullet | sections 1, 5 | nothing enforces it while writing | `bullets`, `lines` in `tools/lint.py` |
 | Words per title, semicolons | section 5 | — | `titleWords`, `semicolons` in `tools/lint.py` |

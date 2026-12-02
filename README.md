@@ -2,8 +2,8 @@
 
 Slide decks for mathematics and theoretical computer science talks, written as a few lines
 of JavaScript and built into one self-contained HTML file. White slides, one main colour,
-one figure per slide, very few words. The rules are in [STYLE-GUIDE.md](STYLE-GUIDE.md),
-and a lint tool checks a deck against them.
+one figure per slide, very few words, formulas that look as in LaTeX. The rules are in
+[STYLE-GUIDE.md](STYLE-GUIDE.md), and a lint tool checks a deck against them.
 
 ![Cover of the style guide deck](docs/preview.png)
 
@@ -49,7 +49,14 @@ Deck.slide({
 | `cls` | `''` full width, `'cols'` text left and figure right, `'cols proof'`, `'cover'`, `'section'` |
 | `data-b="k"` | the element appears at key press *k* of the slide |
 | Text | `<b>` key term, `<span class="good">` ours or good, `<em>` false or worse |
-| Helpers in `src/draw.js` | `ribbon`, `stair`, `node`, `edge`, `paint`, `walker`, `bracket`, `bar`, `txt`, `mtext`, `halo`, `thm`, `PO` |
+| Formulas | `${math('O(n^2 log n)')}` in text, `mtext(g, x, y, 'p_i ≤ 2^{k+1}')` in a figure |
+| Helpers in `src/draw.js` | `ribbon`, `stair`, `node`, `edge`, `paint`, `walker`, `bracket`, `bar`, `txt`, `math`, `mtext`, `halo`, `thm`, `PO` |
+
+Formulas are typed with Unicode symbols or TeX names (`\\Delta`, `\\le`, with the backslash
+doubled as in any JavaScript string) and set in the
+font of LaTeX with TeX's spacing. Letters are italic variables, `log` and `max` upright,
+`"text in quotes"` stays in the typeface of the slides. The comment above `math` in
+`src/draw.js` has the details.
 
 For a longer example, see `src/guide-slides.js`: the style guide as a deck
 (`python3 tools/build.py src/guide.html`).
@@ -87,8 +94,9 @@ fail.
 |---|---|---|
 | Title and description for link previews | `src/deck.html` | `tools/build.py` |
 | Colours | `src/theme.css` | `tools/colors.py` |
-| Typeface | font files in `fonts/`, table in `tools/fonts.py` | `tools/fonts.py` |
-| Title and body sizes | `src/theme.css` | `tools/lint.py` |
+| Typefaces of titles, text and formulas | font files in `fonts/`, table in `tools/fonts.py` | `tools/fonts.py`, `tools/lint.py` |
+| Size of formulas against the text | `--math-scale` in `src/theme.css` | |
+| Title and body sizes, authors and venue on the cover | `src/theme.css` | `tools/lint.py` |
 | Layout, theorem box, footer | `src/deck.css` | `tools/lint.py` |
 | Key hint shown by default | `Deck.start({ hint: true })` in `src/deck.html` | |
 | Limits: lines per bullet, bullets, title words, smallest text, semicolons | `LIMITS` in `tools/lint.py` | |
@@ -116,5 +124,6 @@ Code and text are under [MIT No Attribution](LICENSE): use them for your talks w
 having to carry a notice in every deck.
 
 The fonts embedded in `src/fonts.css` are not covered by that licence. They are renamed
-subsets of Cooper Hewitt and STIX Two Math under the SIL Open Font License 1.1. Its
-notice travels inside `fonts.css` into every built deck, see [fonts/](fonts/README.md).
+subsets of Figtree and Cooper Hewitt, under the SIL Open Font License 1.1, and of Latin
+Modern Math, under the GUST Font License. Their notices travel inside `fonts.css` into
+every built deck, see [fonts/](fonts/README.md).
