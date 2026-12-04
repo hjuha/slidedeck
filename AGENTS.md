@@ -97,6 +97,12 @@ that was made.
   vertex, a row of cells or another label. Then look at every build at full size, not as
   a thumbnail on a contact sheet. Repeat the look for a slide after every change to it,
   also when the change only moved its figure.
+- **Linting some slides only.** `python3 tools/lint.py <built file> 8 10-12` checks only
+  the named slides and takes a few seconds. Use it while working, and only when you are
+  certain that nothing but those slides changed: no change to a helper, a style or a data
+  file that other slides share, none to the toolkit, and no slide added or removed before
+  them. If in doubt, lint the whole deck. Before every hand-over, always lint the whole
+  deck.
 
 ## Remarks of the user become rules
 

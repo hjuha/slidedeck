@@ -75,6 +75,17 @@ For a longer example, see `src/guide-slides.js`: the style guide as a deck
 
 All take the built file as an optional argument, `dist/deck.html` by default.
 
+The lint does not sleep for fixed times: after each key press it waits until the page is
+quiet, and it watches a build for as long as something on it moves. A deck of 90 key
+presses takes under a minute. Slide numbers after the file check only those slides, for
+quick runs while nothing but these slides changes:
+
+```bash
+python3 tools/lint.py dist/deck.html 8 10-12
+```
+
+Run it without numbers before a deck goes out.
+
 ## Sharing
 
 Put `dist/deck.html` and `dist/deck-preview.png` into the same folder on any static host.

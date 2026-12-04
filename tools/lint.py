@@ -1,15 +1,28 @@
 """Check a built deck against the style guide.
 
-    python3 tools/lint.py [dist/deck.html]
+    python3 tools/lint.py [dist/deck.html] [slide numbers or ranges, such as 8 10-12]
 
 Reports bullets, theorem statements and callouts over two lines, too many bullets, bullets that appear
-together at one key press, semicolons, long titles,
-small text, anything outside the slide or on the footer, labels wider than their node, labels of a figure
-that overlap another label, a vertex, a row of cells or a line, and anything that leaves a box marked data-box. The geometric checks run twice: on the finished picture of every build, and
-several times while its animation runs, because a moving element can start where it should never be.
+together at one key press, semicolons, long titles, small text, anything outside the slide or on the footer,
+labels wider than their node, labels of a figure that overlap or nearly touch another label, a vertex, a row
+of cells or a line, and anything that leaves a box marked data-box.
+
+The geometric checks run twice. First on the finished picture of every build, with animations switched off.
+Then with animations on: right after the key press, because a moving element can start where it should never
+be, and from then on for as long as something on the slide moves.
+
+Nothing here sleeps for a fixed time. A small probe, put into the page before it loads, counts pending timers
+and frame callbacks and looks at the running animations. The finished picture is taken as soon as the page
+has been quiet for two frames. A build is watched while a timer, a frame callback or an animation that can
+move something is pending (a fade moves nothing), and until it has been at rest for two looks. SETTLE and
+WATCH below are the upper limits for both.
+
+With slide numbers after the file only those slides are checked. That is for quick runs while nothing but
+these slides changes. Before a deck is handed over, run the tool without numbers.
+
 Exit status 1 if there are problems. Change LIMITS when you change the rules in STYLE-GUIDE.md.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _pw import need, launch
 need("playwright")
@@ -24,6 +37,42 @@ LIMITS = {
     "labelGap": 3,       # least clear space, in px, between a label of a figure and a line, a vertex or a row of cells
     "semicolons": False,  # semicolons allowed in slide text?
 }
+
+SETTLE = 700    # ms: longest wait for the finished picture of a build (animations are off in that pass)
+WATCH = 6000    # ms: longest time a build is watched while something on it moves
+FIRST = 40      # ms after the key press: the first look, at where a motion starts
+STEP = 90       # ms between two looks at a build that moves
+
+# Put into the page before its own scripts run. It only counts: timers and frame callbacks that are still to come,
+# and the animations that run. A transition of opacity or of a colour is a fade and moves nothing, unless the page
+# listens to the end of a transition or of an animation, in which case a fade may start a motion and counts as one.
+PROBE = r"""
+(() => {
+  const st = window.setTimeout, ct = window.clearTimeout, si = window.setInterval, ci = window.clearInterval, raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame;
+  const timers = new Set(), loops = new Set(), frames = new Set(); let chained = false;
+  window.setTimeout = (f, ms, ...a) => { const id = st(() => { timers.delete(id); if (typeof f === 'function') f(...a); else (0, eval)(String(f)); }, ms); timers.add(id); return id; };
+  window.setInterval = (f, ms, ...a) => { const id = si(f, ms, ...a); loops.add(id); return id; };
+  window.clearTimeout = window.clearInterval = id => { timers.delete(id); loops.delete(id); ct(id); };      // the two share their numbers
+  window.requestAnimationFrame = f => { const id = raf(t => { frames.delete(id); f(t); }); frames.add(id); return id; };
+  window.cancelAnimationFrame = id => { frames.delete(id); caf(id); };
+  const add = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, ...rest) { if (/^(transition|animation)/.test(type)) chained = true; return add.call(this, type, ...rest); };
+  const fin = Object.getOwnPropertyDescriptor(Animation.prototype, 'finished');
+  if (fin && fin.get) Object.defineProperty(Animation.prototype, 'finished', { configurable: true, get() { chained = true; return fin.get.call(this); } });
+  const FADES = new Set(['opacity', 'fill', 'stroke', 'color', 'background-color', 'border-color', 'fill-opacity', 'stroke-opacity', 'filter']);
+  const busy = () => {
+    const run = document.getAnimations().filter(a => a.playState === 'running' || a.pending);      // asking for them also brings the styles up to date
+    return { waits: timers.size + loops.size + frames.size, runs: run.length, moves: run.filter(a => chained || !FADES.has(a.transitionProperty)).length };
+  };
+  // resolves once the page has been quiet for two frames in a row (true), or after max ms (false)
+  const settle = max => new Promise(done => {
+    const t0 = performance.now(); let calm = 0;
+    const look = () => { const b = busy(); calm = b.waits + b.runs ? 0 : calm + 1; if (calm >= 2 || performance.now() - t0 > max) done(calm >= 2); else raf(look); };
+    raf(() => raf(look));                                 // the unwrapped call: the probe does not count itself
+  });
+  window.__lint = { busy, settle };
+})()
+"""
 
 JS = r"""
 ([moving, L]) => {
@@ -96,27 +145,43 @@ JS = r"""
   return [...new Set(out)];
 }"""
 
-deck = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / "dist" / "deck.html").resolve(); bad = 0
+STILL = "async ([si, bi, max, L]) => { Deck.go(si, bi); await __lint.settle(max); return (" + JS + ")([false, L]); }"      # one build, finished
+LOOK = "L => [(" + JS + ")([true, L]), __lint.busy()]"                                                                            # one look at a build in motion
+
+args = sys.argv[1:]; numbers = [a for a in args if re.fullmatch(r"\d+(-\d+)?", a)]; files = [a for a in args if a not in numbers]
+deck = pathlib.Path(files[0] if files else pathlib.Path(__file__).resolve().parent.parent / "dist" / "deck.html").resolve()
+only = {n for a in numbers for n in range(int(a.split("-")[0]), int(a.split("-")[-1]) + 1)}
+bad, restless, t0 = 0, 0, time.time()
 with sync_playwright() as p:
     b = launch(p)
-    pg = b.new_page(viewport={"width": 1600, "height": 900}, reduced_motion="reduce")
+    pg = b.new_page(viewport={"width": 1600, "height": 900}, reduced_motion="reduce"); pg.add_init_script(PROBE)
     pg.goto(deck.as_uri() + "?hint=1"); pg.wait_for_timeout(500)          # key hint on: the fuller footer is the stricter test
+    pg.evaluate("document.fonts.ready.then(() => 0)")
     builds = pg.evaluate("Deck.SLIDES.map(s => s.builds || 1)")
-    for si, n in enumerate(builds):
+    todo = [si for si in range(len(builds)) if not only or si + 1 in only]
+    for si in todo:                                                        # the finished picture of every build
         seen = set()
-        for bi in range(n):
-            pg.evaluate(f"Deck.go({si},{bi})"); pg.wait_for_timeout(700)
-            for msg in pg.evaluate(JS, [False, LIMITS]):
+        for bi in range(builds[si]):
+            for msg in pg.evaluate(STILL, [si, bi, SETTLE, LIMITS]):
                 if msg not in seen: seen.add(msg); bad += 1; print(f"slide {si + 1} build {bi + 1}: {msg}")
-    mv = b.new_page(viewport={"width": 1600, "height": 900}); mv.goto(deck.as_uri()); mv.wait_for_timeout(500)       # animations on
-    for si, n in enumerate(builds):
+    mv = b.new_page(viewport={"width": 1600, "height": 900}); mv.add_init_script(PROBE)       # animations on
+    mv.goto(deck.as_uri()); mv.wait_for_timeout(500); mv.evaluate("document.fonts.ready.then(() => 0)")
+    for si in todo:
         seen = set()
-        for bi in range(n):
-            mv.evaluate(f"Deck.go({si},{bi})")
-            for wait in (40, 260, 500, 900):
-                mv.wait_for_timeout(wait)
-                for msg in mv.evaluate(JS, [True, LIMITS]):
+        for bi in range(builds[si]):
+            mv.evaluate(f"Deck.go({si},{bi})"); mv.wait_for_timeout(FIRST)
+            start, first, rest = time.time(), True, 0
+            while True:                                                    # look until nothing moves any more
+                found, busy = mv.evaluate(LOOK, LIMITS)
+                for msg in found:
                     if msg not in seen: seen.add(msg); bad += 1; print(f"slide {si + 1} build {bi + 1}, while moving: {msg}")
+                moving = busy["waits"] + busy["moves"] > 0
+                if not moving and (first or rest): break                   # nothing moved in the first place, or at rest twice in a row
+                first, rest = False, 0 if moving else rest + 1
+                if (time.time() - start) * 1000 > WATCH: restless += 1; break
+                mv.wait_for_timeout(STEP)
     b.close()
-print(deck.name + ":", len(builds), "slides,", sum(builds), "builds,", "no problems" if not bad else f"{bad} problems")
+what = f"{len(builds)} slides" if not only else "slides " + " ".join(numbers) + f" of {len(builds)}"
+if restless: print(f"note: {restless} builds were still moving after {WATCH / 1000:.0f} s and were not watched to their end")
+print(deck.name + ":", what + ",", sum(builds[si] for si in todo), "builds,", "no problems" if not bad else f"{bad} problems", f"({time.time() - t0:.0f} s)")
 sys.exit(1 if bad else 0)
