@@ -4,13 +4,16 @@
    Deck.slide({
      title,            // Title Case topic, at most four words
      cls,              // '' full width | 'cols' text left, figure right | 'cols proof' | 'cover' | 'section'; add 'fade' to keep coming text invisible
-     builds,           // number of key presses on this slide (default 1)
+     builds,           // number of key presses on this slide (default 1). It may be larger than the number of bullets:
+                       // a step that needs its own picture gets a key press that changes only the figure
      body, extra,      // HTML; an element with data-b="k" is greyed out until build k (with data-hidden: invisible until then)
                        // every bullet gets a key press of its own: data-b="0", "1", "2", ...
      fig(ctx) { ...draw into ctx.g...; return b => { ...state of build b... }; },
    })
    In text: <b> key term, <span class="good"> ours or good, <em> false or worse, ${math('n^2 log n')} a formula.
-   In figures: mtext(g, x, y, 'n^2 log n') a formula, and very few words. */
+   In figures: mtext(g, x, y, 'n^2 log n') a formula, and very few words.
+   The state of build b shows what bullet b says, on a whole example and with what comes out: with the text
+   covered, the figure still tells it. One result per bullet. */
 'use strict';
 
 /* 1 — cover: big title, authors, one emblem of the result. It is also the share preview. */

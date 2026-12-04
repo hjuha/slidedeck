@@ -55,6 +55,64 @@ A request such as "make the authors larger" or "use this wording on the cover" i
 of the rules, not only of the deck at hand: change the template and the documents too,
 and say so in the hand-over.
 
+## What the deck is for
+
+Find out before planning, from the request or by asking, which of the two it is:
+
+- **A talk:** the user presents a result to others. A speaker fills the gaps, so routine
+  parts can stay short and about ten slides tell the story.
+- **A study deck:** the user wants to understand a paper themselves. Nobody speaks over
+  it. Follow the whole argument, show every step with its how, and let the deck be as long
+  as that takes.
+
+The rules for a single slide are the same for both.
+
+## Figures and builds
+
+These rules come from remarks of the user on decks made here. Each one names a mistake
+that was made.
+
+- **Plan the pictures before the bullets.** For every key press write one line: what
+  changes in the figure, and what somebody learns from the figure alone. Then write the
+  bullet that names it. If the line only says that something is marked, highlighted or
+  labelled, the build is not designed yet.
+- **Show a case on a whole instance, through to what comes out.** A query, an input or a
+  case appears complete, with all of its parts. Then comes the step the method takes,
+  then the answer. Give the step a key press of its own, without a new bullet, when it
+  needs its own picture.
+- **Every step gets its how.** Whenever a bullet says that something is tested, computed,
+  stored or found, show how on the running example, on that slide or the next one. If it
+  does not fit, make a slide for it. Never drop a step of the main argument to save room,
+  and never leave on a slide a line such as "left to test: …" that no slide answers.
+- **No slide leans on another.** An overview slide shows each of its points in small. A
+  slide whose chart or table is computed from a graph or a list draws that graph or list
+  too, aligned with it where possible. Do not count on anybody remembering an earlier
+  figure, and do not push an illustration to a later slide.
+- **One result per bullet.** Two cases or two answers never share a line, and the more
+  important one never comes second after a comma, a colon or "otherwise". Split the
+  bullet. If that gives too many bullets, split the slide.
+- **Check the meaning, then the form, then look.** First go through the screenshots
+  build by build with the text covered: does the figure say the bullet? Then run
+  `tools/lint.py`, which also reports labels that overlap or nearly touch a line, a
+  vertex, a row of cells or another label. Then look at every build at full size, not as
+  a thumbnail on a contact sheet. Repeat the look for a slide after every change to it,
+  also when the change only moved its figure.
+
+## Remarks of the user become rules
+
+- **Every complaint is a missing rule.** When the user criticises a slide, do three
+  things in the same turn, without being asked: fix that slide, look for the same fault
+  on every other slide of the deck and fix it there too, and write the lesson into
+  [STYLE-GUIDE.md](STYLE-GUIDE.md) (the rule, the checklist in section 10, the table in
+  section 12) and into this file. Add a check to `tools/lint.py` when the fault can be
+  found by a program. Say in the hand-over which rules were added.
+- **Think about why it happened,** not only about what was wrong, and write the rule
+  against the cause. "The figure marked where the case starts but did not show the case"
+  leads to a rule about planning the builds. "Move this label" leads to nothing.
+- **Slide numbers in a remark** are those of the deck as the user last saw it. After
+  adding or removing slides, find the slide by its title and its content, and give the
+  old and the new numbers in the hand-over.
+
 ## Texts
 
 - **The user's text stays theirs.** When a deck is made from the user's slides or paper,
@@ -64,3 +122,4 @@ and say so in the hand-over.
 - **Speech bubbles are optional.** At most one on a slide and few in a talk, only where
   one short sentence says what the figure cannot.
 - **Formulas** go through `math()` and `mtext()`, with a plain *O* in *O*-notation.
+- **One result per bullet,** as said under "Figures and builds".

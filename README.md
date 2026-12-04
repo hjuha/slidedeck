@@ -47,6 +47,7 @@ Deck.slide({
 | | |
 |---|---|
 | `cls` | `''` full width, `'cols'` text left and figure right, `'cols proof'`, `'cover'`, `'section'` |
+| `builds` | number of key presses of the slide. It may be larger than the number of bullets: a key press may change only the figure |
 | `data-b="k"` | the element is greyed out until key press *k* of the slide, then shown in full. Every bullet gets a *k* of its own |
 | `data-hidden` | with `data-b`: invisible instead of greyed out until its key press |
 | Text | `<b>` key term, `<span class="good">` ours or good, `<em>` false or worse |
@@ -66,7 +67,7 @@ For a longer example, see `src/guide-slides.js`: the style guide as a deck
 
 | Tool | What it does |
 |---|---|
-| `tools/lint.py` | Bullets over two lines, two bullets at one key press, semicolons, long titles, small text, things on the footer, outside the slide or outside their box, also while animations run |
+| `tools/lint.py` | Bullets over two lines, two bullets at one key press, semicolons, long titles, small text, labels of a figure that overlap or nearly touch a line, a vertex, a row of cells or another label, things on the footer, outside the slide or outside their box, also while animations run |
 | `tools/play.py` | Clicks through every build with animations on and reports script errors |
 | `tools/shots.py` | A screenshot of every build into `shots/` |
 | `tools/zoom.py` | A close-up of a region, for drawing order, arrow tips and labels |
@@ -102,7 +103,7 @@ fail.
 | Key hint shown by default | `Deck.start({ hint: true })` in `src/deck.html` | |
 | Bullets still to come: invisible instead of greyed out | `Deck.start({ upcoming: 'hidden' })` in `src/deck.html`, or `cls: 'fade'` for one slide | |
 | How grey the bullets still to come are | `--upcoming` in `src/theme.css` | |
-| Limits: lines per bullet, bullets, bullets per key press, title words, smallest text, semicolons | `LIMITS` in `tools/lint.py` | |
+| Limits: lines per bullet, bullets, bullets per key press, title words, smallest text, clear space around labels, semicolons | `LIMITS` in `tools/lint.py` | |
 
 To change a rule itself, change it in three places so they keep agreeing: the text of
 [STYLE-GUIDE.md](STYLE-GUIDE.md), the value that implements it, and the limit that checks

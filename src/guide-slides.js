@@ -38,7 +38,7 @@ Deck.slide({
   title: 'Principles', builds: 4,
   body: `<ul>
     <li data-b="0"><b>One idea</b> per slide, one thought per key press</li>
-    <li data-b="1"><b>Picture first:</b> every claim gets a figure that carries the argument</li>
+    <li data-b="1"><b>Picture first:</b> with the text covered, the figure of each build still tells its bullet</li>
     <li data-b="2"><b>Few words:</b> at most four bullets, never over two lines, nothing extra</li>
     <li data-b="3"><b>Colour has a meaning:</b> <span class="good">main colour</span> for ours and good, <em>accent</em> for false or worse</li></ul>`,
   fig(ctx) {
@@ -116,7 +116,7 @@ Deck.slide({
   body: `<ul>
     <li data-b="0"><b>Titles:</b> topic in Title Case, at most four words</li>
     <li data-b="1"><b>Label: statement</b>, telegraphic, articles dropped where meaning survives</li>
-    <li data-b="2">One thought per bullet, no semicolons</li>
+    <li data-b="2">One result per bullet, no semicolons, nothing important tucked in at the end of a line</li>
     <li data-b="3">Questions as questions, and “Thank you!” alone as the last key press</li></ul>`,
   fig(ctx) {
     const g = ctx.g, pairs = [
@@ -140,7 +140,7 @@ Deck.slide({
     <li data-b="0">Flat line drawings: black lines of 4 px, white shapes, rounded corners</li>
     <li data-b="1">Colour only on what the slide is about, labels of a few words next to the thing</li>
     <li data-b="2"><b>Fixed drawing order:</b> highlights, shapes, borders, labels, moving marks on top</li>
-    <li data-b="3">Arrows end at their target, and things stay inside their frame in every state</li></ul>`,
+    <li data-b="3">Arrows end at their target, labels keep clear of lines, things stay inside their frame</li></ul>`,
   fig(ctx) {
     const g = ctx.g, y = 530;
     stair(grp(g, 'a', 130, y), ['ALGORIT', 'GORITHM'], { cw: 40, rh: 62, h: 48, fs: 29 }).set([5]);
@@ -175,17 +175,18 @@ Deck.slide({
 
 /* 9 — builds and motion, shown on a live example */
 Deck.slide({
-  title: 'Builds and Motion', builds: 3,
+  title: 'Builds and Motion', builds: 4,
   body: `<ul>
     <li data-b="0">Bullets to come are greyed out, one key press brings a bullet and its part of the figure</li>
     <li data-b="1">Motion only for a change of state, under one second</li>
-    <li data-b="2">Every build a complete picture, also backwards and with animations off</li></ul>`,
+    <li data-b="2">Every build a complete picture, also backwards and with animations off</li>
+    <li data-b="3">The figure alone tells each bullet: a whole example, the step, what comes out</li></ul>`,
   fig(ctx) {
-    const g = ctx.g, cw = 50, x0 = 130, y0 = 470, yR = y0 + 2 * 76 + 22;
+    const g = ctx.g, cw = 50, x0 = 130, y0 = 512, yR = y0 + 2 * 76 + 22;
     const st = stair(grp(g, 'a', x0, y0), ['ALGORIT', 'GORITHM'], { cw, rh: 76, h: 60, fs: 36 });
     const res = ribbon(g, 'ALGORITHM', { cw, h: 60, fs: 36, cls: 'good' }); move(res.g, x0, yR);
-    const n = txt(g, x0 + 9 * cw + 28, yR + 42, '9 letters', 'lab-b t-good a');
-    return b => { if (b === 0) st.stacked(); else st.set([5]); show(res.g, b >= 2); show(n, b >= 2); };
+    const n = txt(g, x0 + 9 * cw + 28, yR + 42, '9 letters instead of 14', 'lab-b t-good a');
+    return b => { if (b === 0) st.stacked(); else st.set([5]); show(res.g, b >= 2); show(n, b >= 3); };      // the example, the step, the result, what comes out
   },
 });
 

@@ -14,7 +14,8 @@ repository, for when you want to change one.
    build adds one bullet and the part of the figure that belongs to it. Never two
    bullets at once.
 2. **Picture first.** Every claim gets a figure that carries the argument. Bullets name
-   what the figure shows. If a slide has no figure, ask whether it needs to exist.
+   what the figure shows: with the text covered, the figure of each build still tells its
+   bullet. If a slide has no figure, ask whether it needs to exist.
 3. **Few words.** At most four bullets. Five only if every bullet fits on one line.
    **No bullet ever takes three lines.** Everything the audience reads is on the slide,
    and nothing else is.
@@ -24,6 +25,9 @@ repository, for when you want to change one.
    Only a faint slide number.
 6. **Exact figures.** Examples are computed, not sketched. Numbers and objects in a
    figure are the real ones.
+7. **No slide leans on memory.** What a slide needs in order to be understood is on that
+   slide: the object its numbers are computed from, the names it uses. Nobody remembers
+   the figure of three slides ago.
 
 ## 2. Colour
 
@@ -117,6 +121,9 @@ it is, in small print next to the statement.
   "Best known algorithm runs in cubic time", "Input has n points in the plane".
 - **One thought per bullet.** No semicolons. If a bullet needs one, it is two bullets.
   Join with a comma, "so", "and", or a colon.
+- **One result per bullet.** Two cases, two answers or two results are two bullets,
+  however short they are. A result never rides at the end of another one's line, after a
+  comma, a colon or "otherwise", least of all the more important of the two.
 - **Never more than two lines.** A bullet that runs into a third line is cut or split.
   The same holds for a theorem statement and for a callout.
 - **Label: statement.** "Objective: shortest tour through all points", "Intuition: …",
@@ -136,6 +143,7 @@ it is, in small print next to the statement.
 | The algorithm is simple; it also works well in practice. | Simple algorithm, works well in practice |
 | We prove that our algorithm computes a 2-approximation in linear time. | Linear-time **2-approximation** |
 | NP-hard. How good are simple algorithms? | NP-hard even on trees, so how good are simple algorithms? |
+| Empty table: answer no, otherwise the first entry decides. | Two bullets: "Empty table: answer no" and "Otherwise the first entry decides" |
 
 ## 6. Figures
 
@@ -143,7 +151,18 @@ it is, in small print next to the statement.
 - **Flat line drawings.** Lines 3.5 to 4 px, black. Shapes white with rounded corners.
   No shadows, no gradients, no 3D.
 - **Colour only on what the slide is about.** The rest stays black or fades to 20–40 %.
+- **A figure shows the idea, not the place where it happens.** If a bullet says what is
+  done, the figure shows it being done, and what comes out: the whole input of the case
+  (all parts of a query, not one of them), the step, the answer. A mark on the spot where
+  something would happen illustrates nothing.
+- **What a figure is computed from stands next to it.** A chart, a table or a row of
+  numbers is drawn together with the object it comes from, column under column where
+  that is possible. A running example is drawn again, small if need be, and not recalled
+  from an earlier slide.
 - **Labels on the figure,** next to the thing, in the thing's colour. No legends far away.
+- **Nothing touches by accident.** A label keeps clear of lines, of vertices, of tables
+  and of other labels, by a few pixels at least. After any change of a slide, also one
+  that only moves its figure, look at every build of that slide again at full size.
 - **Very few words in a figure.** A label is a word or a short phrase, a caption one short
   line. No sentences, and nothing that a bullet already says. Wording and spelling are
   those of the slide text.
@@ -197,6 +216,9 @@ it is, in small print next to the statement.
 - **One bullet per key press, always.** No two bullets appear together, the first two
   included. A slide may open with all its bullets greyed out when something else comes
   first, as a proof slide opens on its theorem.
+- **A step may take a key press of its own.** When a bullet needs two pictures, the
+  situation and then what is done about it, the second picture gets a key press without
+  a new bullet. Bullets still come one at a time.
 - **What would give the point away stays invisible** until its key press: mark that
   bullet with `data-hidden`. Callouts and "Thank you!" are always invisible until then.
   A deck can also keep all coming text invisible and let it fade in, with
@@ -225,6 +247,17 @@ it is, in small print next to the statement.
 About ten slides tell the story of a paper. Proof outlines add one to three slides per
 theorem.
 
+**Every step gets its how.** When a bullet says that something is tested, computed, stored
+or found, the deck shows how, on the running example: on that slide or on the next one. A
+step that does not fit gets a slide of its own. It is never left out for lack of room, and
+an overview slide still shows each of its points in small.
+
+**A talk or a study deck.** A deck made to present a result to others may leave routine
+parts to the speaker and stays near ten slides. A deck made to understand a paper has no
+speaker: it follows the whole argument, every step with its how, and is as long as that
+takes. The rules for a single slide are the same for both. Know which of the two is wanted
+before planning the slides.
+
 ## 10. Checklist
 
 `tools/lint.py` checks the items marked ✓ by itself.
@@ -236,7 +269,14 @@ theorem.
 - ✓ Smallest text at least 23 px on a 1600-wide slide?
 - ✓ Anything touching the footer or the slide edge?
 - ✓ Does anything leave the box it belongs to, also where a motion starts?
+- ✓ Labels of a figure clear of lines, vertices, rows of cells and other labels?
 - Does every slide have a figure, and does the figure show real data?
+- Text covered: does the figure of every build still tell its bullet, on a whole example
+  and with what comes out?
+- For every "tested", "computed", "stored" or "found": is the how shown, on that slide or
+  the next?
+- Is everything a chart or a table is computed from on the same slide?
+- One result per bullet: no second case or answer after a comma, a colon or "otherwise"?
 - Read with the greyed-out bullets in view: does one of them give a point away too early?
 - Texts in figures a few words each, in the wording of the slides?
 - Formulas set with `math()` or `mtext()`, O-notation with a plain *O*?
@@ -245,6 +285,7 @@ theorem.
 - Drawing order checked at zoom on every figure and every build: nothing covers a
   border, like things lie in the same layer?
 - Zoomed in on arrow tips, labels on lines, equal sizes?
+- After the last change: every build of the changed slides seen again at full size?
 - Cover readable as a small preview picture, with authors, venue and "Visuals by …" as
   large as the space allows?
 - Does "Thank you!" come alone, after the last item?
@@ -285,6 +326,11 @@ change all three, then rebuild the guide deck (`python3 tools/build.py src/guide
 | Title and body sizes | section 3 | `--title`, `--body…` in `src/theme.css` | by eye |
 | Authors and venue on the cover | section 4 | `--authors`, `--cover-small` in `src/theme.css`, `.cover.compact` in `src/deck.css` | by eye |
 | Words in figures, callouts | section 6 | nothing enforces it while drawing | by eye |
+| A build shows what its bullet says, a step may take a key press of its own | sections 1, 6, 8 | `builds` may be larger than the number of bullets, `fig` returns the state of every build | by eye, with the text covered |
+| What a figure is computed from stands next to it | sections 1, 6 | — | by eye |
+| Labels keep clear of lines, vertices, tables and other labels | section 6 | — | `labelGap` in `tools/lint.py`, by eye at full size |
+| One result per bullet | section 5 | — | by eye |
+| Every step gets its how, talk or study deck | section 9 | — | by eye |
 | Smallest text | sections 3, 10 | classes `.small`, `.lab` in `src/deck.css` | `minText` in `tools/lint.py` |
 | Bullets per slide, lines per bullet | sections 1, 5 | nothing enforces it while writing | `bullets`, `lines` in `tools/lint.py` |
 | One bullet per key press, proof slides open on the theorem | sections 1, 7, 8 | `data-b` on every bullet, `afterTheorem` in `src/draw.js` | `perKeyPress` in `tools/lint.py` |
