@@ -2,7 +2,8 @@
 
     python3 tools/lint.py [dist/deck.html]
 
-Reports bullets, theorem statements and callouts over two lines, too many bullets, semicolons, long titles,
+Reports bullets, theorem statements and callouts over two lines, too many bullets, bullets that appear
+together at one key press, semicolons, long titles,
 small text, anything outside the slide or on the footer, labels wider than their node, and anything that
 leaves a box marked data-box. The geometric checks run twice: on the finished picture of every build, and
 several times while its animation runs, because a moving element can start where it should never be.
@@ -17,6 +18,7 @@ from playwright.sync_api import sync_playwright
 LIMITS = {
     "lines": 2,          # lines per bullet, theorem statement or callout
     "bullets": 5,        # bullets per slide (the guide says four, five if all are one-liners)
+    "perKeyPress": 1,    # bullets that may appear at the same key press
     "titleWords": 4,     # words in a slide title (the cover is exempt)
     "minText": 23,       # smallest text in a figure, in px on the 1600-wide slide
     "semicolons": False,  # semicolons allowed in slide text?
@@ -51,6 +53,8 @@ JS = r"""
     if (lines > L.lines) out.push(lines + ' lines: ' + e.textContent.trim().slice(0, 70));
   });
   const n = [...document.querySelectorAll('#body li')].filter(vis).length; if (n > L.bullets) out.push(n + ' bullets');
+  const press = {}; document.querySelectorAll('#body li').forEach(e => { const k = e.dataset.b || '0'; press[k] = (press[k] || 0) + 1; });      // a bullet without data-b is there from the start
+  for (const k in press) if (press[k] > L.perKeyPress) out.push(press[k] + ' bullets appear together at key press ' + (+k + 1));
   const text = document.getElementById('body').textContent + ' ' + document.getElementById('extra').textContent;
   if (!L.semicolons && text.includes(';')) out.push('semicolon: ' + text.slice(Math.max(0, text.indexOf(';') - 40), text.indexOf(';') + 10).trim());
   const title = document.getElementById('title').innerText.replace(/\s+/g, ' ').trim();

@@ -1,5 +1,5 @@
 /* The player. A slide has a title, a body (short bullets; an element with data-b="k"
-   appears at build k) and a figure whose update(b) puts it into the state of build b.
+   is greyed out until build k) and a figure whose update(b) puts it into the state of build b.
    Space, → or a click: next build. ←: back. ↑/↓: whole slides. Home/End. Digits: slide.
    F: full screen. H: show or hide the key hint in the footer. */
 'use strict';
@@ -48,6 +48,7 @@ const Deck = (() => {
     root.querySelectorAll('[data-b]').forEach(e => {
       const from = +e.dataset.b, to = e.dataset.until == null ? Infinity : +e.dataset.until;
       e.classList.toggle('on', b >= from && b <= to);
+      e.classList.toggle('gone', b > to);                 // past its last build: invisible, never greyed out
     });
     update(b, fresh);
     if (fresh) { root.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('snap'))); }
@@ -66,12 +67,16 @@ const Deck = (() => {
   const next = () => { if (bi + 1 < (SLIDES[si].builds || 1)) go(si, bi + 1); else if (si + 1 < SLIDES.length) go(si + 1, 0); };
   const prev = () => { if (bi > 0) go(si, bi - 1); else if (si > 0) go(si - 1, -1); };
 
-  /* opts.hint: show the key hint in the footer (default false). In the address: ?hint=1 shows it,
+  /* opts.hint: show the key hint in the footer (default false).
+     opts.upcoming: 'grey' (default) shows the text of a slide that is still to come greyed out,
+     'hidden' keeps it invisible until its key press and lets it fade in.
+     In the address: ?hint=1 shows the hint, ?upcoming=hidden or ?upcoming=grey overrides the deck,
      ?thumb=1 hides the whole footer (used for the share preview). */
   function start(opts = {}) {
     const q = new URLSearchParams(location.search), root = document.documentElement;
     if (q.get('thumb')) root.classList.add('thumb');
     root.classList.toggle('hints', q.has('hint') ? q.get('hint') !== '0' : !!opts.hint);
+    root.classList.toggle('upcoming-hidden', (q.get('upcoming') || opts.upcoming || 'grey') === 'hidden');
     addEventListener('resize', fit); fit();
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;

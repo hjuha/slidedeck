@@ -35,12 +35,12 @@ Deck.slide({
 
 /* 2 — principles */
 Deck.slide({
-  title: 'Principles',
+  title: 'Principles', builds: 4,
   body: `<ul>
-    <li><b>One idea</b> per slide, one thought per key press</li>
-    <li><b>Picture first:</b> every claim gets a figure that carries the argument</li>
-    <li><b>Few words:</b> at most four bullets, never over two lines, nothing extra</li>
-    <li><b>Colour has a meaning:</b> <span class="good">main colour</span> for ours and good, <em>accent</em> for false or worse</li></ul>`,
+    <li data-b="0"><b>One idea</b> per slide, one thought per key press</li>
+    <li data-b="1"><b>Picture first:</b> every claim gets a figure that carries the argument</li>
+    <li data-b="2"><b>Few words:</b> at most four bullets, never over two lines, nothing extra</li>
+    <li data-b="3"><b>Colour has a meaning:</b> <span class="good">main colour</span> for ours and good, <em>accent</em> for false or worse</li></ul>`,
   fig(ctx) {
     const g = ctx.g, w = 400, h = 225, y = 548;
     [0, 1, 2].forEach(k => {
@@ -54,12 +54,12 @@ Deck.slide({
 
 /* 3 — colours, read from theme.css */
 Deck.slide({
-  cls: 'cols', title: 'Colours',
+  cls: 'cols', title: 'Colours', builds: 4,
   body: `<ul>
-    <li><b>Main colour</b> for titles and for what is <span class="good">ours or good</span></li>
-    <li><b>Accent</b> only for <em>false, lost or worse</em></li>
-    <li>Key terms in <b>bold black</b>, not in colour</li>
-    <li>Same object, same colour on every slide, and never colour alone</li></ul>`,
+    <li data-b="0"><b>Main colour</b> for titles and for what is <span class="good">ours or good</span></li>
+    <li data-b="1"><b>Accent</b> only for <em>false, lost or worse</em></li>
+    <li data-b="2">Key terms in <b>bold black</b>, not in colour</li>
+    <li data-b="3">Same object, same colour on every slide, and never colour alone</li></ul>`,
   fig(ctx) {
     const g = ctx.g, x = 912, rows = [
       [['--main'], 'Main', 'titles, highlights, lines of ours'], [['--main-dark'], 'Main, dark', 'coloured text under 24 px'],
@@ -76,12 +76,12 @@ Deck.slide({
 
 /* 4 — type */
 Deck.slide({
-  cls: 'cols', title: 'Type',
+  cls: 'cols', title: 'Type', builds: 4,
   body: `<ul>
-    <li>Heavy titles, light and wide text, formulas in the font of LaTeX</li>
-    <li>Sizes for a slide 1600 px wide, so body text is 2.5 % of the width</li>
-    <li>Nothing under 23 px</li>
-    <li>Variables italic, names such as OPT upright, a plain ${math('O')} in ${math('O(n log n)')}</li></ul>`,
+    <li data-b="0">Heavy titles, light and wide text, formulas in the font of LaTeX</li>
+    <li data-b="1">Sizes for a slide 1600 px wide, so body text is 2.5 % of the width</li>
+    <li data-b="2">Nothing under 23 px</li>
+    <li data-b="3">Variables italic, names such as OPT upright, a plain ${math('O')} in ${math('O(n log n)')}</li></ul>`,
   extra: `<div class="spec">
     <div><span class="s-title">Title</span><small>78 px heavy</small></div>
     <div><span class="s-body">Body text, <b>key term</b></span><small>40 px light, bold</small></div>
@@ -93,12 +93,12 @@ Deck.slide({
 
 /* 5 — slide anatomy */
 Deck.slide({
-  cls: 'cols', title: 'Slide Anatomy',
+  cls: 'cols', title: 'Slide Anatomy', builds: 4,
   body: `<ul>
-    <li><b>Full width:</b> bullets on top, wide figure below</li>
-    <li><b>Columns:</b> bullets in the left half, figure in the right half</li>
-    <li>Margins of 90 px, title at the top left, only the slide number in the footer</li>
-    <li><b>Cover:</b> big title, authors, one emblem, and it doubles as the share preview</li></ul>`,
+    <li data-b="0"><b>Full width:</b> bullets on top, wide figure below</li>
+    <li data-b="1"><b>Columns:</b> bullets in the left half, figure in the right half</li>
+    <li data-b="2">Margins of 90 px, title at the top left, only the slide number in the footer</li>
+    <li data-b="3"><b>Cover:</b> big title, authors, one emblem, and it doubles as the share preview</li></ul>`,
   fig(ctx) {
     const g = ctx.g, x = 940, w = 520, h = 292;
     txt(g, x, 186, 'full width', 'small');
@@ -112,12 +112,12 @@ Deck.slide({
 
 /* 6 — writing */
 Deck.slide({
-  title: 'Writing',
+  title: 'Writing', builds: 4,
   body: `<ul>
-    <li><b>Titles:</b> topic in Title Case, at most four words</li>
-    <li><b>Label: statement</b>, telegraphic, articles dropped where meaning survives</li>
-    <li>One thought per bullet, no semicolons</li>
-    <li>Questions as questions, and “Thank you!” alone as the last key press</li></ul>`,
+    <li data-b="0"><b>Titles:</b> topic in Title Case, at most four words</li>
+    <li data-b="1"><b>Label: statement</b>, telegraphic, articles dropped where meaning survives</li>
+    <li data-b="2">One thought per bullet, no semicolons</li>
+    <li data-b="3">Questions as questions, and “Thank you!” alone as the last key press</li></ul>`,
   fig(ctx) {
     const g = ctx.g, pairs = [
       ['The algorithm is simple; it also works well in practice.', 'Simple algorithm, works well in practice'],
@@ -135,12 +135,12 @@ Deck.slide({
 
 /* 7 — figures */
 Deck.slide({
-  title: 'Figures',
+  title: 'Figures', builds: 4,
   body: `<ul>
-    <li>Flat line drawings: black lines of 4 px, white shapes, rounded corners</li>
-    <li>Colour only on what the slide is about, labels of a few words next to the thing</li>
-    <li><b>Fixed drawing order:</b> highlights, shapes, borders, labels, moving marks on top</li>
-    <li>Arrows end at their target, and things stay inside their frame in every state</li></ul>`,
+    <li data-b="0">Flat line drawings: black lines of 4 px, white shapes, rounded corners</li>
+    <li data-b="1">Colour only on what the slide is about, labels of a few words next to the thing</li>
+    <li data-b="2"><b>Fixed drawing order:</b> highlights, shapes, borders, labels, moving marks on top</li>
+    <li data-b="3">Arrows end at their target, and things stay inside their frame in every state</li></ul>`,
   fig(ctx) {
     const g = ctx.g, y = 530;
     stair(grp(g, 'a', 130, y), ['ALGORIT', 'GORITHM'], { cw: 40, rh: 62, h: 48, fs: 29 }).set([5]);
@@ -158,12 +158,12 @@ Deck.slide({
 
 /* 8 — theorems and proofs */
 Deck.slide({
-  cls: 'cols proof', title: 'Theorems and Proofs',
+  cls: 'cols proof', title: 'Theorems and Proofs', builds: 5,
   body: thm('Statement in one italic sentence', 'small print for symbols that need a reminder') + PO + `<ul>
-    <li>Three or four steps, one build each</li>
-    <li>Figure carries the argument, bullets name the steps</li>
-    <li>Running example comes back from earlier slides</li>
-    <li>Several proof slides per theorem, each with the theorem line</li></ul>`,
+    <li data-b="1">Slide opens on the theorem alone, then three or four steps, one key press each</li>
+    <li data-b="2">Figure carries the argument, bullets name the steps</li>
+    <li data-b="3">Running example comes back from earlier slides</li>
+    <li data-b="4">Several proof slides per theorem, each with the theorem line</li></ul>`,
   fig(ctx) {
     const g = ctx.g, eg = grp(g), ng = grp(g), o = { w: 300, h: 70 }, x = 1100;
     const a = node(ng, x, 250, 'Intuition', o), b = node(ng, x, 430, 'Theorem', Object.assign({ cls: 'good' }, o)), c = node(ng, x, 610, 'Proof outline', o);
@@ -177,7 +177,7 @@ Deck.slide({
 Deck.slide({
   title: 'Builds and Motion', builds: 3,
   body: `<ul>
-    <li data-b="0">One key press: one bullet and its part of the figure</li>
+    <li data-b="0">Bullets to come are greyed out, one key press brings a bullet and its part of the figure</li>
     <li data-b="1">Motion only for a change of state, under one second</li>
     <li data-b="2">Every build a complete picture, also backwards and with animations off</li></ul>`,
   fig(ctx) {
@@ -191,12 +191,12 @@ Deck.slide({
 
 /* 10 — checklist */
 Deck.slide({
-  title: 'Checklist',
+  title: 'Checklist', builds: 4,
   body: `<ul>
-    <li>Every title a topic in Title Case, at most four words?</li>
-    <li>At most four bullets, none over two lines, none with a semicolon?</li>
-    <li>Every colour either ours or false, and every coloured object labelled?</li>
-    <li>Drawing order and frames checked at zoom, and clicked through with animations on?</li></ul>`,
+    <li data-b="0">Every title a topic in Title Case, at most four words?</li>
+    <li data-b="1">At most four bullets, one per key press, none over two lines or with a semicolon?</li>
+    <li data-b="2">Every colour either ours or false, and every coloured object labelled?</li>
+    <li data-b="3">Drawing order and frames checked at zoom, and clicked through with animations on?</li></ul>`,
   fig(ctx) {
     const g = ctx.g, cols = [['--main', 'main'], ['--main-dark', 'dark'], ['--main-bright', 'bright'], ['--main-tint', 'tint'], ['--main-wash', 'wash'], ['--accent', 'accent'], ['--accent-tint', 'tint'], ['--ink', 'ink'], ['--slate', 'slate']];
     cols.forEach(([v, name], i) => { const x = 130 + i * 150; chip(g, x, 600, 132, 84, v); txt(g, x, 718, name, 'lab'); txt(g, x, 748, cssVar(v), 'small'); });

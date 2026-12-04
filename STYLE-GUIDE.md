@@ -11,7 +11,8 @@ repository, for when you want to change one.
 ## 1. Principles
 
 1. **One idea per slide, one thought per key press.** A slide answers one question. Each
-   build adds one bullet and the part of the figure that belongs to it.
+   build adds one bullet and the part of the figure that belongs to it. Never two
+   bullets at once.
 2. **Picture first.** Every claim gets a figure that carries the argument. Bullets name
    what the figure shows. If a slide has no figure, ask whether it needs to exist.
 3. **Few words.** At most four bullets. Five only if every bullet fits on one line.
@@ -180,6 +181,9 @@ it is, in small print next to the statement.
   sentence. Small grey print below for symbols that need a reminder.
 - **Proof slide:** the theorem box in one line at the top, then "Proof outline:" in bold,
   then three or four bullets, one per step, and a figure that carries the argument.
+- **A proof slide opens on its theorem alone.** The steps are greyed out and the figure
+  is still empty, so the statement has the room. The first key press brings the first
+  step and the figure.
 - Several proof slides per theorem are fine. Each repeats the theorem line and has its
   own title.
 - Intuition before proof: first slides that show why the statement should hold, then the
@@ -187,9 +191,21 @@ it is, in small print next to the statement.
 
 ## 8. Builds and motion
 
-- One key press reveals one bullet together with its part of the figure.
+- **Bullets still to come are greyed out.** The audience sees where the slide is going,
+  and the bullet being talked about stands out. One key press brings one bullet to full
+  strength, together with its part of the figure.
+- **One bullet per key press, always.** No two bullets appear together, the first two
+  included. A slide may open with all its bullets greyed out when something else comes
+  first, as a proof slide opens on its theorem.
+- **What would give the point away stays invisible** until its key press: mark that
+  bullet with `data-hidden`. Callouts and "Thank you!" are always invisible until then.
+  A deck can also keep all coming text invisible and let it fade in, with
+  `Deck.start({ upcoming: 'hidden' })`, and a single slide with the class `fade`.
 - Motion only shows a change of state: rows sliding into place, a dot walking a path, a
   line being struck out. Under one second per step, no decoration.
+- **A walk is one smooth run.** A dot that travels over several arrows of a graph never
+  jumps: it runs along an arrow, through the centre of the vertex, and on along the next
+  arrow, at one speed.
 - Every build is a complete, static picture. Going back works, and nothing is lost when
   animations are off.
 - A motion also starts in a valid picture. Its starting position is checked like any
@@ -215,11 +231,13 @@ theorem.
 
 - ✓ Every title at most four words? And is it a topic in Title Case?
 - ✓ At most four bullets (five one-liners), none with a semicolon?
+- ✓ Every bullet on a key press of its own?
 - ✓ No bullet, theorem statement or callout over two lines?
 - ✓ Smallest text at least 23 px on a 1600-wide slide?
 - ✓ Anything touching the footer or the slide edge?
 - ✓ Does anything leave the box it belongs to, also where a motion starts?
 - Does every slide have a figure, and does the figure show real data?
+- Read with the greyed-out bullets in view: does one of them give a point away too early?
 - Texts in figures a few words each, in the wording of the slides?
 - Formulas set with `math()` or `mtext()`, O-notation with a plain *O*?
 - Anything coloured that is neither ours/good nor false/worse?
@@ -269,9 +287,12 @@ change all three, then rebuild the guide deck (`python3 tools/build.py src/guide
 | Words in figures, callouts | section 6 | nothing enforces it while drawing | by eye |
 | Smallest text | sections 3, 10 | classes `.small`, `.lab` in `src/deck.css` | `minText` in `tools/lint.py` |
 | Bullets per slide, lines per bullet | sections 1, 5 | nothing enforces it while writing | `bullets`, `lines` in `tools/lint.py` |
+| One bullet per key press, proof slides open on the theorem | sections 1, 7, 8 | `data-b` on every bullet, `afterTheorem` in `src/draw.js` | `perKeyPress` in `tools/lint.py` |
+| A walk over several arrows is one smooth run | section 8 | `walker` in `src/draw.js` | `tools/play.py`, by eye |
 | Words per title, semicolons | section 5 | — | `titleWords`, `semicolons` in `tools/lint.py` |
 | Margins, layouts, theorem box, footer | sections 4, 7 | `src/deck.css` | `tools/lint.py` (footer, slide edge) |
 | Key hint | section 4 | `Deck.start({ hint })` in `src/deck.html` | — |
+| Bullets still to come: greyed out or invisible | section 8 | `Deck.start({ upcoming })` in `src/deck.html`, `--upcoming` in `src/theme.css`, the rule under `[data-b]` in `src/deck.css` | by eye |
 | Drawing order, arrow tips | section 6 | `ribbon`, `edge`, `halo` in `src/draw.js` | `tools/zoom.py`, by eye |
 | Things stay in their frame | section 6 | mark the group with `data-box` | `tools/lint.py` |
 | Share preview | section 4 | `tools/build.py` | by eye |

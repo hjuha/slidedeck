@@ -3,9 +3,10 @@
 
    Deck.slide({
      title,            // Title Case topic, at most four words
-     cls,              // '' full width | 'cols' text left, figure right | 'cols proof' | 'cover' | 'section'
+     cls,              // '' full width | 'cols' text left, figure right | 'cols proof' | 'cover' | 'section'; add 'fade' to keep coming text invisible
      builds,           // number of key presses on this slide (default 1)
-     body, extra,      // HTML; an element with data-b="k" appears at build k
+     body, extra,      // HTML; an element with data-b="k" is greyed out until build k (with data-hidden: invisible until then)
+                       // every bullet gets a key press of its own: data-b="0", "1", "2", ...
      fig(ctx) { ...draw into ctx.g...; return b => { ...state of build b... }; },
    })
    In text: <b> key term, <span class="good"> ours or good, <em> false or worse, ${math('n^2 log n')} a formula.
@@ -65,19 +66,19 @@ Deck.slide({
   },
 });
 
-/* 4 — proof slide: theorem in one line, "Proof outline:", one step per build, a figure that carries the argument */
+/* 4 — proof slide: it opens on the theorem alone, then one step per key press, with a figure that carries the argument */
 Deck.slide({
-  cls: 'cols proof', title: 'Proof Idea', builds: 3,
+  cls: 'cols proof', title: 'Proof Idea', builds: 4,
   body: thm('Statement of the theorem in one sentence', 'reminder of what a symbol means') + PO + `<ul>
-    <li data-b="0">First step, shown in the figure</li>
-    <li data-b="1">Second step, with its part of the figure</li>
-    <li data-b="2">Last step ends at the statement</li></ul>`,
+    <li data-b="1">First step, shown in the figure</li>
+    <li data-b="2">Second step, with its part of the figure</li>
+    <li data-b="3">Last step ends at the statement</li></ul>`,
   fig(ctx) {
     const g = ctx.g, x0 = 930, y0 = 280, cw = 54, rh = 84;
     const st = stair(grp(g, 'a', x0, y0), ['ALGORIT', 'GORITHM'], { cw, rh, h: 64, fs: 38 });
     const whole = ribbon(g, 'ALGORITHM', { cw, h: 64, fs: 38, cls: 'good' }); move(whole.g, x0, y0 + 2 * rh + 30);
     const n = txt(g, x0, y0 + 3 * rh + 76, '9 letters instead of 14', 'lab-b t-good a');
-    return b => { if (b === 0) st.stacked(); else st.set([5]); show(whole.g, b >= 2); show(n, b >= 2); };
+    return afterTheorem(ctx, b => { if (b === 0) st.stacked(); else st.set([5]); show(whole.g, b >= 2); show(n, b >= 2); });      // the figure comes with the first step
   },
 });
 

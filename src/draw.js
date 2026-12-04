@@ -237,19 +237,34 @@ function edge(parent, a, b, o = {}) {
 // colour an arrow: paint(e, 'k-good'), paint(e, 'k-bad faint'), paint(e, null). Also paints e.lg, a label group kept in another layer.
 const paint = (e, c) => [e.g, e.lg].forEach(x => { if (!x) return; x.classList.remove('k-good', 'k-bad', 'k-2', 'dim', 'faint'); if (c) x.classList.add(...c.split(' ')); });
 
-/* a dot that travels along a list of arrows; onEdge(i) fires once arrow i has been walked.
-   It disappears on arrival, so that it never rests on an arrowhead. */
+/* A dot that travels along a list of arrows in one smooth run: along an arrow, through the centre of the vertex
+   that this arrow and the next one share, and on along the next arrow, at one speed from start to end. The whole
+   run takes msPer per arrow. onEdge(i) fires once the dot is past the middle of arrow i. The dot disappears on
+   arrival, so that it never rests on an arrowhead. */
 function walker(ctx, parent) {
   const dot = svg('circle', { class: 'token', r: 8 }, parent);
+  // a curve from p to q that passes through the centre c of a vertex (a straight line if there is no such vertex), as a leg { len, at(s) }
+  const through = (p, c, q) => {
+    const N = 24, pts = [], acc = [0], k = c ? [2 * c.x - (p.x + q.x) / 2, 2 * c.y - (p.y + q.y) / 2] : [(p.x + q.x) / 2, (p.y + q.y) / 2];      // control point of the quadratic curve
+    for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; pts.push([u * u * p.x + 2 * u * t * k[0] + t * t * q.x, u * u * p.y + 2 * u * t * k[1] + t * t * q.y]); if (i) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); }
+    return { len: acc[N], at(s) { let i = 1; while (i < N && acc[i] < s) i++; const f = (s - acc[i - 1]) / ((acc[i] - acc[i - 1]) || 1); return { x: pts[i - 1][0] + f * (pts[i][0] - pts[i - 1][0]), y: pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1]) }; } };
+  };
   return {
     dot,
     run(active, edges, msPer, onEdge = () => {}, d0 = 0) {
-      const n = edges.length; let seen = -1;
-      ctx.tween(active, n * msPer, t => {
-        const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = t >= 1 ? 1 : f - i;
-        const path = edges[i].path, pt = path.getPointAtLength(u * path.getTotalLength());
+      const legs = [];                                   // arrows, with a curve through the shared vertex between two of them
+      edges.forEach((e, i) => {
+        const len = e.path.getTotalLength(), next = edges[i + 1];
+        legs.push({ len, at: s => e.path.getPointAtLength(s), edge: i });
+        if (next) legs.push(Object.assign(through(e.path.getPointAtLength(len), e.b && e.b === next.a ? e.b : null, next.path.getPointAtLength(0)), { after: i }));
+      });
+      const total = legs.reduce((t, l) => t + l.len, 0); let seen = -1;
+      ctx.tween(active, edges.length * msPer, t => {
+        let s = t * total, k = 0;
+        while (k < legs.length - 1 && s > legs[k].len) { s -= legs[k].len; k++; }
+        const leg = legs[k], pt = leg.at(Math.min(s, leg.len));
         dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        const upto = u > 0.55 ? i : i - 1;
+        const upto = t >= 1 ? edges.length - 1 : leg.edge == null ? leg.after : s > 0.55 * leg.len ? leg.edge : leg.edge - 1;
         while (seen < upto) onEdge(++seen);
         if (t >= 1) ctx.later(350, () => dot.classList.add('off'));
       }, d0);
@@ -276,3 +291,7 @@ function bar(parent, x, y, w, label, c, h = 34) {
 /* ---- text of a proof slide: a one-line theorem with an optional reminder of symbols, and the label ---- */
 const thm = (s, note) => `<div class="thm line" data-b="0"><b>Theorem</b><span>${s}</span>${note ? `<small>${note}</small>` : ''}</div>`;
 const PO = '<p class="po" data-b="0">Proof outline:</p>';
+/* A proof slide opens on its theorem alone: the steps are greyed out (give them data-b="1", "2", ...) and the
+   figure is still empty. Wrap the update of the figure: return afterTheorem(ctx, b => { ... }), and the figure
+   comes with the first step, in the state b = 0. */
+const afterTheorem = (ctx, update) => { ctx.g.classList.add('a'); return b => { show(ctx.g, b >= 1); update(Math.max(0, b - 1)); }; };

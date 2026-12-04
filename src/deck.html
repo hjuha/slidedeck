@@ -22,6 +22,10 @@
 <script src="draw.js"></script>
 <script src="deck.js"></script>
 <script src="slides.js"></script>
-<script>Deck.start({ hint: false });   // hint: true shows "space or → next · ← back" in the footer (also: the H key, or ?hint=1)</script>
+<script>
+// hint: true shows "space or → next · ← back" in the footer (also: the H key, or ?hint=1)
+// upcoming: 'grey' shows bullets that are still to come greyed out, 'hidden' keeps them invisible until their key press
+Deck.start({ hint: false, upcoming: 'grey' });
+</script>
 </body>
 </html>

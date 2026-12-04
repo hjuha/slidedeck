@@ -47,10 +47,11 @@ Deck.slide({
 | | |
 |---|---|
 | `cls` | `''` full width, `'cols'` text left and figure right, `'cols proof'`, `'cover'`, `'section'` |
-| `data-b="k"` | the element appears at key press *k* of the slide |
+| `data-b="k"` | the element is greyed out until key press *k* of the slide, then shown in full. Every bullet gets a *k* of its own |
+| `data-hidden` | with `data-b`: invisible instead of greyed out until its key press |
 | Text | `<b>` key term, `<span class="good">` ours or good, `<em>` false or worse |
 | Formulas | `${math('O(n^2 log n)')}` in text, `mtext(g, x, y, 'p_i ≤ 2^{k+1}')` in a figure |
-| Helpers in `src/draw.js` | `ribbon`, `stair`, `node`, `edge`, `paint`, `walker`, `bracket`, `bar`, `txt`, `math`, `mtext`, `halo`, `thm`, `PO` |
+| Helpers in `src/draw.js` | `ribbon`, `stair`, `node`, `edge`, `paint`, `walker`, `bracket`, `bar`, `txt`, `math`, `mtext`, `halo`, `thm`, `PO`, `afterTheorem` |
 
 Formulas are typed with Unicode symbols or TeX names (`\\Delta`, `\\le`, with the backslash
 doubled as in any JavaScript string) and set in the
@@ -65,7 +66,7 @@ For a longer example, see `src/guide-slides.js`: the style guide as a deck
 
 | Tool | What it does |
 |---|---|
-| `tools/lint.py` | Bullets over two lines, semicolons, long titles, small text, things on the footer, outside the slide or outside their box, also while animations run |
+| `tools/lint.py` | Bullets over two lines, two bullets at one key press, semicolons, long titles, small text, things on the footer, outside the slide or outside their box, also while animations run |
 | `tools/play.py` | Clicks through every build with animations on and reports script errors |
 | `tools/shots.py` | A screenshot of every build into `shots/` |
 | `tools/zoom.py` | A close-up of a region, for drawing order, arrow tips and labels |
@@ -99,7 +100,9 @@ fail.
 | Title and body sizes, authors and venue on the cover | `src/theme.css` | `tools/lint.py` |
 | Layout, theorem box, footer | `src/deck.css` | `tools/lint.py` |
 | Key hint shown by default | `Deck.start({ hint: true })` in `src/deck.html` | |
-| Limits: lines per bullet, bullets, title words, smallest text, semicolons | `LIMITS` in `tools/lint.py` | |
+| Bullets still to come: invisible instead of greyed out | `Deck.start({ upcoming: 'hidden' })` in `src/deck.html`, or `cls: 'fade'` for one slide | |
+| How grey the bullets still to come are | `--upcoming` in `src/theme.css` | |
+| Limits: lines per bullet, bullets, bullets per key press, title words, smallest text, semicolons | `LIMITS` in `tools/lint.py` | |
 
 To change a rule itself, change it in three places so they keep agreeing: the text of
 [STYLE-GUIDE.md](STYLE-GUIDE.md), the value that implements it, and the limit that checks

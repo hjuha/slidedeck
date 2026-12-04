@@ -34,5 +34,8 @@
   --body-proof: 34px;       /* proof slides */
   --authors: 36px;          /* authors on the cover */
   --cover-small: 30px;      /* venue and credit on the cover */
+
+  /* builds */
+  --upcoming: .3;           /* strength of the greyed-out text that is still to come, from 0 (invisible) to 1 */
   color-scheme: light;
 }
