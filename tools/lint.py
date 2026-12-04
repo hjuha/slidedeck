@@ -46,7 +46,7 @@ JS = r"""
     if (b.x < -1 || b.y < -1 || b.x + b.w > 1601 || b.y + b.h > 901) out.push('outside the slide: ' + what(e));
   });
   if (moving) return [...new Set(out)];
-  document.querySelectorAll('#body li, #body .thm span, .callout').forEach(e => {
+  document.querySelectorAll('#body li, #body .thm > span, .callout').forEach(e => {
     if (!vis(e)) return;
     const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const lines = Math.round((e.getBoundingClientRect().height / k - pad) / lh);

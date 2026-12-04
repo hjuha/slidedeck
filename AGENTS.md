@@ -6,33 +6,36 @@ follows.
 
 ## A new presentation
 
-- **Its own folder.** Whenever you make a slide deck for a new presentation, create it in
-  a new folder in the repository root, named after the talk, for example `my-talk/`. All
-  files of that deck go there. `src/` stays what it is: the toolkit, the starter deck and
-  the style guide deck.
+- **Its own folder under `decks/`.** Whenever you make a slide deck for a new presentation,
+  create it in a new folder inside `decks/`, named after the talk, for example
+  `decks/my-talk/`. All files of that deck go there. `src/` stays what it is: the toolkit,
+  the starter deck and the style guide deck.
 - **Start from the starter.** Copy `src/deck.html` and `src/slides.js` into the folder. In
-  the copied page, point the toolkit files to `../src/`: `fonts.css`, `theme.css`,
+  the copied page, point the toolkit files to `../../src/`: `fonts.css`, `theme.css`,
   `deck.css`, `draw.js` and `deck.js`. Styles and helpers of the talk itself are new files
   in its folder, linked from the page.
 - **Build into the folder.** Name the output, because the default `dist/deck.html` is
   shared by all decks. Give the built file to the checks as well.
 
   ```bash
-  python3 tools/build.py my-talk/deck.html -o my-talk/dist/index.html
-  python3 tools/lint.py my-talk/dist/index.html
+  python3 tools/build.py decks/my-talk/deck.html -o decks/my-talk/dist/index.html
+  python3 tools/lint.py decks/my-talk/dist/index.html
   ```
-- **Ignored by git.** When you create the folder, add it to `.gitignore` as a line such as
-  `/my-talk/`, under the comment "decks of single presentations". A talk is never
-  committed to this repository.
+- **Ignored by git, and never named.** `.gitignore` ignores `decks/` as a whole with the
+  one line `/decks/`. Do not add a line for a single talk, and do not write the name of a
+  talk or of its folder into any committed file (`.gitignore`, this file, the README, the
+  style guide, comments in `src/` and `tools/`): the names of the talks stay private. A
+  talk is never committed to this repository.
 - **Source PDFs.** PDFs in the repository root, such as the paper or the old slides a deck
-  is made from, are ignored by the line `/*.pdf`. PDFs in other folders are not.
+  is made from, are ignored by the line `/*.pdf`, and whatever lies under `decks/` is
+  ignored with it. PDFs in other folders are not.
 
 ## Changes to the template
 
-The template is everything outside the folders of single talks: `src/`, `tools/`, `fonts/`
-and the documents. Whenever you change it, and whenever the user asks for a change in how
-decks look, are written or are built, bring every place that states the old rule up to
-date in the same change:
+The template is everything outside `decks/`: `src/`, `tools/`, `fonts/` and the documents.
+Whenever you change it, and whenever the user asks for a change in how decks look, are
+written or are built, bring every place that states the old rule up to date in the same
+change:
 
 - **[STYLE-GUIDE.md](STYLE-GUIDE.md):** the rule itself, the checklist in section 10 and
   the table in section 12 that says where each rule lives.

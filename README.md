@@ -119,6 +119,7 @@ src/fonts.css                 embedded fonts, written by tools/fonts.py
 src/guide.html, guide-*.*     the style guide as a deck
 tools/                        build, checks, colours, fonts
 fonts/                        licence of the embedded fonts, and your own font files
+decks/                        decks of single talks, one folder each, ignored by git
 ```
 
 ## Licence

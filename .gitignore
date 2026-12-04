@@ -10,7 +10,5 @@ fonts/*.woff2
 .DS_Store
 # PDFs in the root: papers and old slides that decks are made from
 /*.pdf
-# decks of single presentations, one folder each (see AGENTS.md)
-/wg-reconstruction/
-/lecture-poc/
-/superstring-poc/
+# decks of single presentations: one folder each under decks/, ignored as a whole so that no talk is named here (see AGENTS.md)
+/decks/

@@ -43,12 +43,12 @@ const OPS = new Set(['log', 'ln', 'lg', 'max', 'min', 'exp', 'poly', 'polylog', 
 const UPRIGHT = new Set(['OPT']);                        // add your own: UPRIGHT.add('ALG')
 const WORDS = new Set(['and', 'or', 'if', 'for', 'all']);     // small words between two formulas are text
 const TEX = { Delta: 'Δ', Omega: 'Ω', Gamma: 'Γ', Theta: 'Θ', Sigma: 'Σ', Pi: 'Π', Phi: 'Φ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ϵ', varepsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕ', omega: 'ω',
-  ell: 'ℓ', cap: '∩', cup: '∪', land: '∧', lor: '∨', neg: '¬', implies: '⟹', iff: '⟺', sum: '∑', in: '∈', notin: '∉', emptyset: '∅', le: '≤', leq: '≤', ge: '≥', geq: '≥', approx: '≈', ne: '≠', neq: '≠', cdot: '·', times: '×', dots: '…', ldots: '…', setminus: '∖', subseteq: '⊆', to: '→', Rightarrow: '⇒', infty: '∞', prime: '′', log: 'log', max: 'max', min: 'min' };
+  ell: 'ℓ', cap: '∩', cup: '∪', land: '∧', lor: '∨', neg: '¬', implies: '⟹', iff: '⟺', sum: '∑', in: '∈', notin: '∉', emptyset: '∅', le: '≤', leq: '≤', ge: '≥', geq: '≥', approx: '≈', ne: '≠', neq: '≠', cdot: '·', times: '×', dots: '…', ldots: '…', setminus: '∖', subseteq: '⊆', to: '→', leadsto: '⇝', rightsquigarrow: '⇝', Rightarrow: '⇒', infty: '∞', prime: '′', log: 'log', max: 'max', min: 'min' };
 // italic correction of cmmi10, in em: the space a slanted letter needs before what follows it
 const ITALIC = { B: .05, C: .072, D: .028, E: .058, F: .139, H: .081, I: .078, J: .096, K: .072, M: .109, N: .109, O: .028, P: .139, S: .058, T: .139, U: .109, V: .222, W: .139, X: .078, Y: .222, Z: .072,
   f: .108, g: .036, j: .057, k: .031, l: .02, q: .036, r: .028, v: .036, w: .027, y: .036, z: .044, 'η': .036, 'δ': .038, 'σ': .036, 'τ': .113, 'π': .036 };
 const CAL_HOLES = { B: 0x212C, E: 0x2130, F: 0x2131, H: 0x210B, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211B };      // calligraphic capitals outside their block
-const KIND = {}; [['rel', '=<>≤≥≈≠≡≅∼∈∉∋→←↔↦⇒⇐⇔⟹⟸⟺⊆⊇⊂⊃≔'], ['bin', '+−·×±∩∪∖∧∨⊕⊗'], ['op', '∑∏'], ['open', '([{'], ['close', ')]}'], ['punct', ',;']].forEach(([k, cs]) => [...cs].forEach(c => KIND[c] = k));
+const KIND = {}; [['rel', '=<>≤≥≈≠≡≅∼∈∉∋→←↔↦⇝⇒⇐⇔⟹⟸⟺⊆⊇⊂⊃≔'], ['bin', '+−·×±∩∪∖∧∨⊕⊗'], ['op', '∑∏'], ['open', '([{'], ['close', ')]}'], ['punct', ',;']].forEach(([k, cs]) => [...cs].forEach(c => KIND[c] = k));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let mathScaleValue = 0;
 const mathScale = () => mathScaleValue || (mathScaleValue = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--math-scale')) || 1.1);
