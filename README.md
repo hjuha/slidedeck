@@ -58,7 +58,9 @@ Formulas are typed with Unicode symbols or TeX names (`\\Delta`, `\\le`, with th
 doubled as in any JavaScript string) and set in the
 font of LaTeX with TeX's spacing. Letters are italic variables, `log` and `max` upright,
 `"text in quotes"` stays in the typeface of the slides. The comment above `math` in
-`src/draw.js` has the details.
+`src/draw.js` has the details. The font holds only the symbols listed in `MATH` in
+`tools/fonts.py`, among them ≺ ≻ ◁ ⟨ ⟩ ℝ 𝔼: when a formula needs another one, add its code
+point there and run `python3 tools/fonts.py`.
 
 For a longer example, see `src/guide-slides.js`: the style guide as a deck
 (`python3 tools/build.py src/guide.html`).

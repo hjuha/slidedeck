@@ -258,6 +258,13 @@ speaker: it follows the whole argument, every step with its how, and is as long 
 takes. The rules for a single slide are the same for both. Know which of the two is wanted
 before planning the slides.
 
+**A study deck opens with an outline of the approach.** Right after the problem, the
+results and what was known, a few slides give the whole method from above, one part per
+slide: what the part does, what it costs or gives, and how it hands over to the next part,
+each on a small picture of the running example. Only then come the tools and the details,
+so that every lemma arrives with its purpose known. A paper often starts with its tools;
+its order of sections is not the order of a study deck.
+
 ## 10. Checklist
 
 `tools/lint.py` checks the items marked ✓ by itself.
@@ -275,6 +282,8 @@ before planning the slides.
   and with what comes out?
 - For every "tested", "computed", "stored" or "found": is the how shown, on that slide or
   the next?
+- Study deck: does an outline of the approach, a few slides with one part of the method
+  each, come right after the results and before the first tool?
 - Is everything a chart or a table is computed from on the same slide?
 - One result per bullet: no second case or answer after a comma, a colon or "otherwise"?
 - Read with the greyed-out bullets in view: does one of them give a point away too early?
@@ -331,6 +340,7 @@ change all three, then rebuild the guide deck (`python3 tools/build.py src/guide
 | Labels keep clear of lines, vertices, tables and other labels | section 6 | — | `labelGap` in `tools/lint.py`, by eye at full size |
 | One result per bullet | section 5 | — | by eye |
 | Every step gets its how, talk or study deck | section 9 | — | by eye |
+| A study deck opens with an outline of the approach | section 9 | — | by eye |
 | Smallest text | sections 3, 10 | classes `.small`, `.lab` in `src/deck.css` | `minText` in `tools/lint.py` |
 | Bullets per slide, lines per bullet | sections 1, 5 | nothing enforces it while writing | `bullets`, `lines` in `tools/lint.py` |
 | One bullet per key press, proof slides open on the theorem | sections 1, 7, 8 | `data-b` on every bullet, `afterTheorem` in `src/draw.js` | `perKeyPress` in `tools/lint.py` |

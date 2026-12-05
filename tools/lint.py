@@ -107,7 +107,7 @@ JS = r"""
   const press = {}; document.querySelectorAll('#body li').forEach(e => { const k = e.dataset.b || '0'; press[k] = (press[k] || 0) + 1; });      // a bullet without data-b is there from the start
   for (const k in press) if (press[k] > L.perKeyPress) out.push(press[k] + ' bullets appear together at key press ' + (+k + 1));
   const text = document.getElementById('body').textContent + ' ' + document.getElementById('extra').textContent;
-  if (!L.semicolons && text.includes(';')) out.push('semicolon: ' + text.slice(Math.max(0, text.indexOf(';') - 40), text.indexOf(';') + 10).trim());
+  if (!L.semicolons && text.includes(';')) { const cs = [...text], k = cs.indexOf(';'); out.push('semicolon: ' + cs.slice(Math.max(0, k - 40), k + 10).join('').trim()); }      // whole characters, as in short()
   const title = document.getElementById('title').innerText.replace(/\s+/g, ' ').trim();
   if (!document.getElementById('slide').classList.contains('cover') && title.split(' ').length > L.titleWords) out.push('title over ' + L.titleWords + ' words: ' + title);
   // Labels of the figure that collide or nearly touch: another label, a vertex or a row of cells they are not part of, a line.

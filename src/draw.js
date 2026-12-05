@@ -43,17 +43,17 @@ const OPS = new Set(['log', 'ln', 'lg', 'max', 'min', 'exp', 'poly', 'polylog', 
 const UPRIGHT = new Set(['OPT']);                        // add your own: UPRIGHT.add('ALG')
 const WORDS = new Set(['and', 'or', 'if', 'for', 'all']);     // small words between two formulas are text
 const TEX = { Delta: 'Δ', Omega: 'Ω', Gamma: 'Γ', Theta: 'Θ', Sigma: 'Σ', Pi: 'Π', Phi: 'Φ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ϵ', varepsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕ', omega: 'ω',
-  ell: 'ℓ', cap: '∩', cup: '∪', land: '∧', lor: '∨', neg: '¬', implies: '⟹', iff: '⟺', sum: '∑', in: '∈', notin: '∉', emptyset: '∅', le: '≤', leq: '≤', ge: '≥', geq: '≥', approx: '≈', ne: '≠', neq: '≠', cdot: '·', times: '×', dots: '…', ldots: '…', setminus: '∖', subseteq: '⊆', to: '→', leadsto: '⇝', rightsquigarrow: '⇝', Rightarrow: '⇒', infty: '∞', prime: '′', log: 'log', max: 'max', min: 'min' };
+  ell: 'ℓ', cap: '∩', cup: '∪', land: '∧', lor: '∨', neg: '¬', implies: '⟹', iff: '⟺', sum: '∑', in: '∈', notin: '∉', emptyset: '∅', le: '≤', leq: '≤', ge: '≥', geq: '≥', approx: '≈', ne: '≠', neq: '≠', cdot: '·', times: '×', dots: '…', ldots: '…', setminus: '∖', subseteq: '⊆', to: '→', leadsto: '⇝', rightsquigarrow: '⇝', prec: '≺', succ: '≻', E: '𝔼', langle: '⟨', rangle: '⟩', triangleleft: '◁', varrho: 'ϱ', Rightarrow: '⇒', infty: '∞', prime: '′', log: 'log', max: 'max', min: 'min' };
 // italic correction of cmmi10, in em: the space a slanted letter needs before what follows it
 const ITALIC = { B: .05, C: .072, D: .028, E: .058, F: .139, H: .081, I: .078, J: .096, K: .072, M: .109, N: .109, O: .028, P: .139, S: .058, T: .139, U: .109, V: .222, W: .139, X: .078, Y: .222, Z: .072,
   f: .108, g: .036, j: .057, k: .031, l: .02, q: .036, r: .028, v: .036, w: .027, y: .036, z: .044, 'η': .036, 'δ': .038, 'σ': .036, 'τ': .113, 'π': .036 };
 const CAL_HOLES = { B: 0x212C, E: 0x2130, F: 0x2131, H: 0x210B, I: 0x2110, L: 0x2112, M: 0x2133, R: 0x211B };      // calligraphic capitals outside their block
-const KIND = {}; [['rel', '=<>≤≥≈≠≡≅∼∈∉∋→←↔↦⇝⇒⇐⇔⟹⟸⟺⊆⊇⊂⊃≔'], ['bin', '+−·×±∩∪∖∧∨⊕⊗'], ['op', '∑∏'], ['open', '([{'], ['close', ')]}'], ['punct', ',;']].forEach(([k, cs]) => [...cs].forEach(c => KIND[c] = k));
+const KIND = {}; [['rel', '=<>≤≥≈≠≡≅∼∈∉∋≺≻◁→←↔↦⇝⇒⇐⇔⟹⟸⟺⊆⊇⊂⊃≔'], ['bin', '+−·×±∩∪∖∧∨⊕⊗'], ['op', '∑∏𝔼'], ['open', '([{⟨'], ['close', ')]}⟩'], ['punct', ',;']].forEach(([k, cs]) => [...cs].forEach(c => KIND[c] = k));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let mathScaleValue = 0;
 const mathScale = () => mathScaleValue || (mathScaleValue = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--math-scale')) || 1.1);
 // an italic variable: the font keeps them at the code points of mathematical italic
-const mathItalic = c => { const p = c.codePointAt(0); return c === 'h' ? 'ℎ' : c === 'ϵ' ? '𝜖' : c === 'ϕ' ? '𝜙' : String.fromCodePoint(p >= 0x3B1 ? 0x1D6FC + p - 0x3B1 : p >= 97 ? 0x1D44E + p - 97 : 0x1D434 + p - 65); };
+const mathItalic = c => { const p = c.codePointAt(0); return c === 'h' ? 'ℎ' : c === 'ϵ' ? '𝜖' : c === 'ϕ' ? '𝜙' : c === 'ϱ' ? '𝜚' : String.fromCodePoint(p >= 0x3B1 ? 0x1D6FC + p - 0x3B1 : p >= 97 ? 0x1D44E + p - 97 : 0x1D434 + p - 65); };
 function mathParse(src) {
   src = src.replace(/\\mathcal\{([A-Z])\}/g, (m, c) => String.fromCodePoint(0x1D49C + c.charCodeAt(0) - 65)).replace(/\\text\{([^}]*)\}/g, '"$1"').replace(/\\mathrm\{([^}]*)\}/g, '\u0001$1\u0001')
     .replace(/\\([A-Za-z]+) ?/g, (m, w) => TEX[w] || m).replace(/\\,/g, ' ').replace(/-/g, '−');
@@ -61,7 +61,7 @@ function mathParse(src) {
   const one = c => {                                     // the atom of a single symbol
     const cp = c.codePointAt(0);
     if (cp >= 0x1D49C && cp <= 0x1D4B5) { const L = String.fromCharCode(65 + cp - 0x1D49C); return { t: CAL_HOLES[L] ? String.fromCodePoint(CAL_HOLES[L]) : c, k: 'ord', ic: L === 'S' ? .075 : 0 }; }
-    if (/[A-Za-zα-ωϵϕ]/.test(c)) return { t: mathItalic(c), k: 'ord', ic: ITALIC[c] || 0 };
+    if (/[A-Za-zα-ωϵϕϱ]/.test(c)) return { t: mathItalic(c), k: 'ord', ic: ITALIC[c] || 0 };
     if (c === ' ') return { t: '', k: 'space', w: 3 };
     return { t: c === '·' ? '⋅' : c, k: KIND[c] || 'ord' };
   };

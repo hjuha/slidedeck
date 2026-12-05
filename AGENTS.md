@@ -64,6 +64,12 @@ Find out before planning, from the request or by asking, which of the two it is:
 - **A study deck:** the user wants to understand a paper themselves. Nobody speaks over
   it. Follow the whole argument, show every step with its how, and let the deck be as long
   as that takes.
+- **A study deck opens with an outline of the approach.** Right after the problem and the
+  results, give a few slides with one part of the method each: what it does, what it costs
+  or gives, how it leads to the next part, each in small on the running example. Then come
+  the tools and the details. Do not copy the paper's order of sections when the paper
+  starts with its tools: a reader who meets lemmas before the plan cannot tell what they
+  are for.
 
 The rules for a single slide are the same for both.
 
